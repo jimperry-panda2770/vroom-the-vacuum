@@ -16,23 +16,28 @@ It installs to the home screen and works offline. There are no accounts, no ads 
 
 1. Open `version.js`. Raise the version number (for example `1.0.0` to `1.1.0`) and add a note at the top of the list saying what changed.
 2. Upload every changed file **together with `version.js`** in one commit to **main**. Start the commit title with the version, such as `v1.1.0: Add a garage`, and summarize the changes in the description.
-3. Players see "An update is ready!" with your notes on the start screen or the Rooms screen. It installs when they tap **Update now**.
+3. Players see which version is ready, with its one-line `main` note, on the start screen or the Rooms screen. It installs when they tap **Update now**.
 
 If `version.js` is not changed, players keep the old copy and see no message.
 
 ## Feedback
 
-Help > Send feedback opens a new issue in this repository, or shares the words through the phone's own apps. To use a Google Form instead, put its link in `feedback` in `version.js`.
+The grown-ups part (Help, then For grown-ups) sends stars and comments to the private App Feedback script, whose address is in `version.js`.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The game, walkthrough, Help and install steps |
-| `voice.mp3` | Every spoken line, in one recording. `VO` in `index.html` lists where each line starts and how long it is, so replace the two together |
-| `version.js` | Version number and what's-new notes |
+| `index.html` | The screens and their looks |
+| `game.js` | The game, puzzles, saving, themes and backups |
+| `voice.mp3` | Every spoken line, in one recording. `VO` in `game.js` lists where each line starts and how long it is, so replace the two together |
+| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `version.js` | Version number, what's-new notes and web addresses |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
-| `fredoka-*.woff2` | Font, used under the SIL Open Font License (`fredoka-license.txt`) |
+| `qr.svg` | The code people scan to open the game |
+| `fredoka-*` | The Fredoka font and its license |
 
-The voice is computer-generated.
+## Credits
+
+Made by Jim Perry and Claude, an AI made by Anthropic. The voice was made with Kokoro, an open text-to-speech model. With thanks also to the makers of the Fredoka font (SIL Open Font License).

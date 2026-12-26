@@ -1,11 +1,25 @@
-// The ONE file to change for every update: bump "version" and add a note at the TOP of the list.
-// Players see the newest notes when an update is ready, and the whole list under Help.
+// The ONE file to change for every update: raise "version" and add a note at the TOP of the list. "main" is the one line people see first.
+// People see the newest note when an update is ready, and the whole list under Help > What's new.
 self.APP = {
   id: 'vroom-the-vacuum',
-  version: '1.0.0',
-  // Where "Send with GitHub" goes. To use a Google Form instead, put its link here.
-  feedback: 'https://github.com/jimperry-panda2770/vroom-the-vacuum/issues/new',
+  name: 'Vroom the vacuum',
+  version: '1.1.0',
+  url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
+  // The address of the App Feedback script. It can only add feedback, never show it.
+  inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
+  // The page that lists all the apps. Credits links to it.
+  more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.1.0', date: 'December 26, 2026', main: 'Six house themes, a shorter Help menu and star ratings.', items: [
+      'Six house themes: Teal, Garden, Beach, Night, Snow and Fantastic. Pick one on the start screen, or under Rooms, then Decorate.',
+      'Help fits on one screen, has a search box and can read itself aloud.',
+      'Grown-ups can send feedback with a star rating, right from the game. No account, name or email needed.',
+      'Grown-ups can save a backup of stars, vacuums, treasures and puzzles, and bring it back on any phone.',
+      'Share the game with a link or a code to scan. This is in the grown-ups part.',
+      'Four text sizes and high contrast for the menus. You can also zoom in on menus and Help with two fingers.',
+      'Credits, with a link to all of our apps.',
+      'The update message is shorter, shows which version you have, and never interrupts cleaning.'
+    ] },
     { version: '1.0.0', date: 'December 25, 2026', items: [
       'Vroom the vacuum has its own home on the web.',
       'You can put it on your phone like any other app, and it works without the internet.',
