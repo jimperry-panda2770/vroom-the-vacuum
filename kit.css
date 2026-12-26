@@ -1,5 +1,5 @@
 /* Looks for the shared parts in kit.js. The game's own colors are passed in here. */
-#sheet, #update, #ktoast { --font: Fredoka, system-ui, sans-serif; --p: #fff; --i: #2b1d3a; --s: #5d4c70; --r: #d9d0e4; --e: #85749a; --go: #6b3fa0; --on: #fff; --k: #6b3fa0; --onk: #fff; font: 500 1.06rem/1.4 Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif; text-align: left; }
+#sheet, #update, #ktoast, dialog.working { --font: Fredoka, system-ui, sans-serif; --p: #fff; --i: #2b1d3a; --s: #5d4c70; --r: #d9d0e4; --e: #85749a; --go: #6b3fa0; --on: #fff; --k: #6b3fa0; --onk: #fff; font: 500 1.06rem/1.4 Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif; text-align: left; }
 /* Resets and pieces for games that bring no styles of their own for these */
 #sheet .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .4rem; }
 #sheet button { box-shadow: none; font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; min-height: 0; touch-action: manipulation; }
