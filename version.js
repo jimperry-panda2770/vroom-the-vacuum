@@ -3,13 +3,20 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.4.0',
+  version: '1.5.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.5.0', date: 'December 27, 2026', main: 'Your place is saved, plus a pause button and captions.', items: [
+      'Half-cleaned rooms, the whole house and the lawn keep your place, even if you leave by accident. Come back and choose Keep going or Start over.',
+      'A pause button on every room and chore. The game also pauses by itself if you leave it.',
+      'Captions show every spoken line in words, with the sound on or off. Turn them off from the pause screen if you like.',
+      'In chores, Leave is now on the pause screen, so it’s harder to leave by accident.',
+      'Starting over asks first.'
+    ] },
     { version: '1.4.0', date: 'December 26, 2026', main: 'A snow day: shovel the stairs, sidewalk and driveway, then clear the car.', items: [
       'Snow day is a new chore with four parts. Finished parts stay done if you leave.',
       'Clear the stairs from the top down, then the sidewalk and the driveway.',

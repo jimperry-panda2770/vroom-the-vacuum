@@ -3,7 +3,7 @@
    game.js calls Chores(api) once, with its drawing helpers, sounds and saved progress. Each job is one object:
    { hint, voice, start(), frame(dt), draw(g), down(), move(), up(), progress(), status() }. Nobody can lose any of them. */
 self.Chores = api => {
-const { $, rnd, pick, clamp, mixup, box, dot, poly, line, star, heart, vac, cat, tre, bit, shade, scene, furniture, ROOMS, F, TAU, calm, save, keep, beep, voice, hum, SKINS, tick, onExit, onStar } = api;
+const { $, rnd, pick, clamp, mixup, box, dot, poly, line, star, heart, vac, cat, tre, bit, shade, scene, furniture, ROOMS, F, TAU, calm, save, keep, beep, voice, hum, SKINS, tick, onExit, onStar, wip, flags, hold: holdOn, sure } = api;
 const { sofa, plant, table, blocks, cushion, shelf } = furniture, INK = '#2b1d3a';
 const cv = $('jc'), g = cv.getContext('2d');
 let W = 400, H = 600, S = 1, T = 0, job = null, key = '', sparks = [], ended = false, idle = 0, hintT = 0;
@@ -52,6 +52,8 @@ const rig = (m, can, R, bag, dt = 0) => {
 const arrow = (m, p) => { if (!p) return; const a = Math.atan2(p.y - m.y, p.x - m.x), d = Math.hypot(p.x - m.x, p.y - m.y); if (d < 110) return; const r = 78 + (calm ? 0 : Math.sin(T * 6) * 5); g.save(); g.translate(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r); g.rotate(a); poly(g, '#fff', 20, 0, -12, -17, -5, 0, -12, 17); poly(g, '#f0433a', 14, 0, -8, -11, -2, 0, -8, 11); g.restore(); };
 const glint = c => { for (const p of c.cells) if (p.on && (p.x + p.y | 0) % 4 === 0 && p.x > cam.x - 9 && p.x < cam.x + W + 9 && p.y > cam.y - 9 && p.y < cam.y + H + 9) star(g, p.x, p.y, 4 + Math.sin(T * 6 + p.x) * 2, '#fff'); };
 const inView = (x, y, m = 60) => x > cam.x - m && x < cam.x + W + m && y > cam.y - m && y < cam.y + H + m;
+const thaw = (f, l, on, r, colors) => { let n = 0; l.forEach((p, i) => { if (on[i] !== '0') return; p.on = 0; n++; if (colors) dot(f, p.x, p.y, r, colors(p)); }); if (!colors) { f.globalCompositeOperation = 'destination-out'; f.fillStyle = '#000'; f.beginPath(); for (const p of l) if (!p.on) { f.moveTo(p.x + r, p.y); f.arc(p.x, p.y, r, 0, TAU); } f.fill(); f.globalCompositeOperation = 'source-over'; } return n; };
+const r2 = n => Math.round(n * 100) / 100;
 const erase = (f, ax, ay, bx, by, r) => { f.globalCompositeOperation = 'destination-out'; f.lineCap = 'round'; f.lineWidth = r * 2; f.strokeStyle = '#000'; f.beginPath(); f.moveTo(ax, ay); f.lineTo(bx + .01, by); f.stroke(); f.globalCompositeOperation = 'source-over'; };
 const suck = (bits, m, R, dt) => { let n = 0; for (const b of bits) { if (!b.q && segD(b.x, b.y, m.px, m.py, m.x, m.y) < R + 7) b.q = .01; if (b.q && b.q < 1) { b.q = Math.min(1, b.q + dt * 5); b.x += (m.x - b.x) * b.q * .5; b.y += (m.y - b.y) * b.q * .5; b.r += dt * 12; if (b.q >= 1) { n++; } } } if (n) beep(rnd(420, 760), 0, .07, .08, rnd(900, 1200)); return n; };
 const bitAt = (x, y, cols) => { const h = Math.random(); return { k: h < .5 ? 'bit' : h < .8 ? 'fur' : 'bun', x, y, r: rnd(0, TAU), s: rnd(.8, 1.25), c: pick(cols), q: 0, h: Math.random() }; };
@@ -78,6 +80,9 @@ JOBS.house = (() => {
       bits = []; const n = c.cells.length / 9 * [.8, 1, 1.2][lvl()] | 0; for (let i = 0; i < n; i++) { const p = pick(c.cells), id = PLAN[p.r >> 1][p.r & 1]; bits.push(bitAt(p.x + rnd(-6, 6), p.y + rnd(-6, 6), ROOMS[id].bits)); }
       got = 0; bag = .05; center(m, ww, wh);
     },
+    pack: () => c.n ? { c: flags(c.cells), m: [r2(m.x), r2(m.y)], g: r2(bag), b: bits.filter(b => !b.q).map(b => [b.k, r2(b.x), r2(b.y), r2(b.r), r2(b.s), b.c, r2(b.h)]) } : null,
+    revive(o) { if (o.c.length !== c.cells.length) return false; c.n = thaw(f, c.cells, o.c, 15); bits = o.b.map(b => ({ k: b[0], x: b[1], y: b[2], r: b[3], s: b[4], c: b[5], h: b[6], q: 0 })); bag = o.g;[m.x, m.y] = o.m; can = { x: m.x, y: m.y + 60 }; for (const p of c.cells) if (!p.on) clean[p.r][0]++; clean.forEach(r => { if (r[0] >= r[1] * .94) r.ok = 1; }); center(m, ww, wh); return true; },
+    left: () => { const n = clean.filter(r => r.ok).length; return n ? `You cleaned ${n} of 6 rooms.` : `You left the house ${Math.floor(c.done * 100)}% clean.`; },
     frame(dt) {
       if (ptr.on) { m.go(...aim(), dt, 560); const h = c.sweep(m.px, m.py, m.x, m.y, BR()); if (h) { idle = 0; bag = Math.min(1, bag + h / c.cells.length); } erase(f, m.px, m.py, m.x, m.y, BR()); } else m.moving = false;
       got += suck(bits, ptr.on ? m : { ...m, px: -99, py: -99, x: m.x, y: m.y }, ptr.on ? BR() : -99, dt); hum(ptr.on);
@@ -151,12 +156,15 @@ JOBS.mow = (() => {
   const tree = (x, y) => ({ x, y, w: 84, h: 84, d(k) { dot(k, x + 48, y + 50, 46, '#0003'); [[42, 42, 42, '#2f7d46'], [30, 34, 27, '#3f9e4d'], [54, 40, 24, '#4cb058'], [40, 58, 20, '#3a9148']].forEach(q => dot(k, x + q[0], y + q[1], q[2], q[3])); [[26, 26], [58, 50], [40, 66]].forEach(q => dot(k, x + q[0], y + q[1], 5, '#f0433a')); } });
   const bath = (x, y) => ({ x, y, w: 56, h: 56, d(k) { dot(k, x + 32, y + 34, 28, '#0003'); dot(k, x + 28, y + 28, 28, '#c3cce2'); dot(k, x + 28, y + 28, 20, '#54b3e8'); dot(k, x + 22, y + 22, 6, '#a5e3ff', 3); dot(k, x + 36, y + 14, 8, '#ff9f1c', 6); dot(k, x + 43, y + 10, 5, '#ff9f1c'); } });
   return { name: 'Mow the lawn', hint: 'Mow the grass. Go around the flowers!', voice: 'jmow', done: 'What a beautiful lawn!', dv: 'dmow',
-    start() {
-      const z = [1, 1.3, 1.6][lvl()]; ww = Math.round(W * z); wh = Math.round(H * z); solids = []; const n = Math.round([3, 5, 8][lvl()] * W / 400), kinds = [bed, tree, bed, bath]; for (let i = 0; i < n; i++) for (let t = 0; t < 80; t++) { const o = kinds[i % 4](0, 0), x = Math.round(rnd(62, ww - o.w - 62)), y = Math.round(rnd(110, wh - o.h - 62)), q = kinds[i % 4](x, y); if (Math.hypot(x + o.w / 2 - ww / 2, y + o.h / 2 - (wh - 70)) < 130 || solids.some(a => x < a.x + a.w + 66 && x + o.w + 66 > a.x && y < a.y + a.h + 66 && y + o.h + 66 > a.y)) continue; solids.push(q); break; }
+    start(o) {
+      const z = [1, 1.3, 1.6][lvl()]; ww = Math.round(W * z); wh = Math.round(H * z); solids = []; const n = o ? 0 : Math.round([3, 5, 8][lvl()] * W / 400), kinds = [bed, tree, bed, bath], add = (i, x, y) => solids.push({ ...kinds[i](x, y), i }); if (o) { ww = o.w; wh = o.h; for (const q of o.s) add(...q); } for (let i = 0; i < n; i++) for (let t = 0; t < 80; t++) { const o = kinds[i % 4](0, 0), x = Math.round(rnd(62, ww - o.w - 62)), y = Math.round(rnd(110, wh - o.h - 62)), q = kinds[i % 4](x, y); if (Math.hypot(x + o.w / 2 - ww / 2, y + o.h / 2 - (wh - 70)) < 130 || solids.some(a => x < a.x + a.w + 66 && x + o.w + 66 > a.x && y < a.y + a.h + 66 && y + o.h + 66 > a.y)) continue; add(i % 4, x, y); break; }
       m = mover(ww / 2, wh - 60, 16, free); c = cover(ww, wh, 16, MR(), free, m.x, m.y, (x, y) => y > 48 && !solids.some(o => hitBox(o, x, y, 4)));
       stripes = canvas(ww, wh); s = stripes.getContext('2d'); s.fillStyle = '#7fd062'; s.fillRect(0, 0, ww, wh); tall = canvas(ww, wh); f = tall.getContext('2d'); f.fillStyle = '#3f9440'; for (const p of c.cells) f.fillRect(p.x - 9, p.y - 9, 18, 18); for (const p of c.cells) for (let i = 0; i < 3; i++) { const x = p.x + rnd(-9, 9), y = p.y + rnd(-6, 9), h = rnd(7, 14); line(f, pick(['#2f7f34', '#57ad4c', '#4aa045']), 2.4, k => { k.moveTo(x, y); k.quadraticCurveTo(x + 1, y - h * .6, x + rnd(-4, 4), y - h); }); } for (let i = 0; i < c.cells.length / 22; i++) { const p = pick(c.cells); dot(f, p.x, p.y, 4, pick(['#ffd23f', '#fff'])); }
       center(m, ww, wh);
     },
+    pack: () => c.n ? { w: ww, h: wh, s: solids.map(o => [o.i, o.x, o.y]), c: flags(c.cells), m: [r2(m.x), r2(m.y)] } : null,
+    revive(o) { if (o.c.length !== c.cells.length) return false; thaw(s, c.cells, o.c, 13, p => Math.floor(p.x / 54) % 2 ? '#97e077' : '#74c558'); c.n = thaw(f, c.cells, o.c, 15);[m.x, m.y] = o.m; center(m, ww, wh); return true; },
+    left: () => `You left the lawn ${Math.floor(c.done / .95 * 100)}% mowed.`,
     frame(dt) {
       if (ptr.on && !ended) { m.go(...aim(), dt, 470); { const dx = m.x - m.px, dy = m.y - m.py; if (m.moving) m.a = Math.atan2(dy, dx); if (m.moving) dir = Math.abs(dy) > Math.abs(dx) ? dy < 0 : dx > 0; const h = c.sweep(m.px, m.py, m.x, m.y, MR()); erase(f, m.px, m.py, m.x, m.y, MR()); s.lineCap = 'round'; s.lineWidth = MR() * 2 - 3; s.strokeStyle = dir ? '#97e077' : '#74c558'; s.beginPath(); s.moveTo(m.px, m.py); s.lineTo(m.x + .01, m.y); s.stroke(); if (h) { idle = 0; if (Math.random() < .6) sparks.push({ k: 'dirt', x: m.x, y: m.y, vx: rnd(-90, 90), vy: rnd(-90, -20), g: 260, l: .5, c: pick(['#3f9440', '#57ad4c']) }); } } hum(true); } else { m.moving = false; hum(false); }
       follow(m, ww, wh, dt); if ((c.done >= .95 || c.done >= .88 && idle > 15) && !ended) { c.cells.forEach(p => { p.on = 0; }); c.n = c.cells.length; f.clearRect(0, 0, ww, wh); finish(); }
@@ -332,21 +340,29 @@ const win = (x, y) => { box(g, x - 4, y - 4, 64, 60, 6, '#fff'); box(g, x, y, 56
 const buttons = (...l) => { const e = $('jb'); e.innerHTML = l.map(b => `<button type="button" data-b="${b[0]}">${b[1]}</button>`).join(''); e.hidden = !l.length; e.onclick = ev => { const b = ev.target.closest('button'); if (b) l.find(q => q[0] === b.dataset.b)[2](); }; };
 const size = () => { const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return false; cv.width = w * d; cv.height = h * d; if (w < h * 1.05) { W = 400; H = Math.round(400 * h / w); } else { H = 470; W = Math.round(470 * w / h); } S = cv.width / W; return true; };
 let started = false;
-const begin = () => { size(); sparks = []; ended = false; started = false; idle = 0; ptr.on = false; buttons(); $('jend').hidden = true; job.start(); say(job.hint); bar(); };
-const open = k => { key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; begin(); voice([job.voice]); };
-const finish = (plus = 0) => { if (ended) return; ended = true; ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([job.dv]); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
+const begin = (o, quiet) => { size(); sparks = []; ended = false; started = false; idle = 0; ptr.on = false; buttons(); $('jend').hidden = true; job.start(o); if (o && !job.revive(o)) { wip.drop(key); job.start(); } if (!quiet) say(job.hint); bar(); };
+const open = k => { key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; const o = job.pack && wip.get(key); let back = false; try { begin(o); back = !!(o && job.pack()); } catch { wip.drop(key); begin(); }
+  if (!back) { voice([job.voice]); return; } $('jhint').hidden = true; frame(.001); holdOn('Keep going?', job.left(), [['Keep going', () => voice([job.voice])], ['Start over', again]]); voice(['cont']); };
+// what's done so far is kept every few seconds, and when someone leaves
+const stash = () => { if (!job || ended || !job.pack) return; const o = job.pack(); if (o) wip.set(key, o); };
+const again = () => { wip.drop(key); if (key === 'snow') { save.snow = 0; keep(); } begin(); voice([job.voice]); };
+const pause = () => { if (!job || !$('hold').hidden) return; if (ended) { leave(); return; } if (ptr.on) { ptr.on = false; job.up?.(); } hum(false); stash();
+  holdOn('Paused', job.pack ? 'Your place is saved.' : key === 'snow' ? 'Finished parts stay done if you leave.' : 'Take your time. Leaving starts this one over.', [['Keep going', () => {}], ['Start over', () => sure('this chore', again, pause)], ['Leave', leave]], 1); };
+const away = () => { if (job && !ended && started) pause(); else stash(); };
+const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([job.dv]); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
   const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
-const leave = () => { hum(false); job = null; $('job').hidden = true; onExit(); };
+const leave = () => { stash(); hum(false); job = null; $('job').hidden = true; onExit(); };
 const bar = () => { if (!job) return; const p = clamp(job.progress(), 0, 1); $('jf').style.width = p * 100 + '%'; $('jf').style.background = job.low && p < .25 ? '#f0433a' : ''; const s = job.status(); if ($('jp').textContent !== s) $('jp').textContent = s; };
-$('jx').onclick = leave; $('jd').onclick = leave; $('ja').onclick = () => { begin(); voice([job.voice]); };
+$('jx').onclick = pause; $('jd').onclick = leave; $('ja').onclick = again;
 const place = e => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * W; ptr.y = (e.clientY - r.top) / r.height * H; ptr.touch = e.pointerType !== 'mouse'; };
 cv.addEventListener('pointerdown', e => { api.audio(); if (!job || ended || ptr.on) return; place(e); ptr.on = true; started = true; ptr.id = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ } $('jhint').hidden = true; job.down?.(); });
 cv.addEventListener('pointermove', e => { if (ptr.on && e.pointerId === ptr.id) place(e); });
 const up = e => { if (e.pointerId !== ptr.id || !ptr.on) return; ptr.on = false; if (!ended) job?.up?.(); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
-new ResizeObserver(() => { if (!job || $('job').hidden) return; const w = W, h = H; size(); if (Math.abs(w - W) > 40 || Math.abs(h - H) > 90 || !started) { if (!ended) begin(); } }).observe(cv);
+new ResizeObserver(() => { if (!job || $('job').hidden) return; const w = W, h = H; size(); if (Math.abs(w - W) > 40 || Math.abs(h - H) > 90 || !started) { if (!ended) begin(job.pack?.() || undefined, true); } if (!$('hold').hidden) frame(.001); /* still show the room behind the card */ }).observe(cv);
+let stashed = 0;
 const frame = dt => {
-  if (!job) return; T += dt; tick(dt); idle += dt; job.frame(dt); if (!job) return; bar();
+  if (!job) return; T += dt; if (T - stashed > 4) { stashed = T; stash(); } tick(dt); idle += dt; job.frame(dt); if (!job) return; bar();
   g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = INK; g.fillRect(0, 0, W, H); g.save(); g.translate(-cam.x, -cam.y); job.draw();
   for (const s of sparks) { s.vy += (s.g || 0) * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt; g.globalAlpha = clamp(s.l * 1.5, 0, 1); if (s.k === 'dirt') dot(g, s.x, s.y, 4, s.c); else if (s.k === 'bub') line(g, '#fff', 2, g => g.arc(s.x, s.y, 9, 0, TAU)); else star(g, s.x, s.y, 8, s.c); } g.globalAlpha = 1; sparks = sparks.filter(s => s.l > 0); g.restore(); job.over?.();
 };
@@ -362,5 +378,5 @@ const PIC = {
   car: k => { k.fillStyle = '#a5e3ff'; k.fillRect(0, 0, 200, 200); k.fillStyle = '#c9ccd8'; k.fillRect(0, 128, 200, 72); const [, a, b] = SKINS[save.skin]; box(k, 14, 84, 172, 58, 18, b); box(k, 14, 80, 172, 52, 18, a); poly(k, a, 48, 84, 70, 46, 134, 46, 156, 84); poly(k, '#c8f0ff', 60, 82, 76, 54, 98, 54, 98, 82); poly(k, '#c8f0ff', 106, 82, 106, 54, 128, 54, 144, 82); [54, 146].forEach(x => { dot(k, x, 142, 20, INK); dot(k, x, 142, 9, '#cfd6e6'); }); [[30, 78], [52, 66], [80, 100], [104, 92], [128, 106], [66, 90], [40, 100], [150, 96]].forEach((p, i) => { dot(k, p[0], p[1], 14 - i % 3 * 3, '#dff3fc'); dot(k, p[0] - 1, p[1] - 1, 12 - i % 3 * 3, '#fff'); }); box(k, 98, 30, 52, 34, 11, '#d99a10'); box(k, 98, 27, 50, 33, 11, '#ffd23f'); } };
 const menu = () => { const e = $('jl'); e.innerHTML = Object.entries(JOBS).map(([k, j]) => `<button type="button" data-j="${k}"><canvas width="200" height="200"></canvas>${j.name}</button>`).join(''); e.querySelectorAll('canvas').forEach(c => PIC[c.parentNode.dataset.j](c.getContext('2d'))); $('jbest').textContent = save.far ? `Your best in the Endless room is ${save.far} feet.` : 'Pick a job. Each one wins a star. Levels change these too.'; };
 $('jl').onclick = e => { const b = e.target.closest('button'); if (b) api.launch(() => open(b.dataset.j)); };
-return { frame, menu, open, leave, NAMES: Object.keys(JOBS), test: { JOBS, get job() { return job; }, ptr, get v() { return { W, H, cam, ended, T }; } } };
+return { frame, menu, open, leave, stash, away, get key() { return key; }, NAMES: Object.keys(JOBS), test: { JOBS, get job() { return job; }, ptr, get v() { return { W, H, cam, ended, T }; } } };
 };
