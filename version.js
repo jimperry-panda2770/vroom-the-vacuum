@@ -3,13 +3,23 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.2.0',
+  version: '1.3.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.3.0', date: 'December 26, 2026', main: 'Seven new chores, with an obstacle course and a whole house to vacuum.', items: [
+      'You voted! The obstacle course, sorting laundry and washing the car are here.',
+      'Find them all under Rooms, then Chores. Each one wins a star, and your level changes how tricky it is.',
+      'Whole house: vacuum six rooms, going through the doors, with a little map.',
+      'Endless room: see how far you get before the battery runs out.',
+      'Obstacle course: the cat rides the vacuum. Steer, jump off ramps and collect coins.',
+      'Mow the lawn, and rake the leaves into a pile to jump in.',
+      'Sort the laundry into baskets, then watch it wash. Scrub the car, then rinse it.',
+      'The vote has a fresh list, so you can vote again.'
+    ] },
     { version: '1.2.0', date: 'December 26, 2026', main: 'Three levels, new challenges and a vote for what’s next.', items: [
       'Pick a level by age: Easy, Medium or Hard. Harder levels have bigger rooms, more dirt, narrower cleaning and fewer hints.',
       'Beat the clock: race your own best time in each room. If time runs out, you can still finish.',

@@ -35,7 +35,8 @@ Help, then Feedback, sends stars and comments to the private App Feedback script
 | `index.html` | The screens and their looks |
 | `game.js` | The game, puzzles, saving, themes and backups |
 | `voice.mp3` | Every spoken line, in one recording. `VO` in `game.js` lists where each line starts and how long it is, so replace the two together |
-| `voice2.mp3` | Spoken lines added in 1.2.0, listed in `VO2` |
+| `chores.js` | The seven games under Chores: whole house, endless room, obstacle course, lawn, leaves, laundry and car |
+| `voice2.mp3` | Spoken lines added since 1.2.0, listed in `VO2` |
 | `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `sw.js` | Offline play and updates |
