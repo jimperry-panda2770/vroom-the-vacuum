@@ -3,13 +3,20 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.3.0',
+  version: '1.4.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.4.0', date: 'December 26, 2026', main: 'A snow day: shovel the stairs, sidewalk and driveway, then clear the car.', items: [
+      'Snow day is a new chore with four parts. Finished parts stay done if you leave.',
+      'Clear the stairs from the top down, then the sidewalk and the driveway.',
+      'Brush the car, roof first, then scrape the ice off the windows.',
+      'On Medium and Hard, a full shovel has to be emptied. On Hard, the snow is deep and icy spots need salt.',
+      'Finish it all for a snowman and hot cocoa.'
+    ] },
     { version: '1.3.0', date: 'December 26, 2026', main: 'Seven new chores, with an obstacle course and a whole house to vacuum.', items: [
       'You voted! The obstacle course, sorting laundry and washing the car are here.',
       'Find them all under Rooms, then Chores. Each one wins a star, and your level changes how tricky it is.',
