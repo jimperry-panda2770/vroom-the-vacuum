@@ -3,13 +3,25 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.1.3',
+  version: '1.2.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.2.0', date: 'December 26, 2026', main: 'Three levels, new challenges and a vote for what’s next.', items: [
+      'Pick a level by age: Easy, Medium or Hard. Harder levels have bigger rooms, more dirt, narrower cleaning and fewer hints.',
+      'Beat the clock: race your own best time in each room. If time runs out, you can still finish.',
+      'Vacuum in the dark: only the headlight shows the dirt.',
+      'Pro rows: lines and arrows show how to vacuum neatly, row by row.',
+      'Neat vacuuming saves battery: clean up to 4 rooms on one charge and win a bonus star.',
+      'On Easy, tap a toy and it hops into the basket. On Medium and Hard, drag it.',
+      'Find the colors, plus a surprise mix of letters, numbers, shapes and colors in one room. Mix now shuffles all the games.',
+      'Vote for what comes next by ranking the ideas.',
+      'Anyone can send feedback, with no math question.',
+      'Fixed: the update message was hidden behind the start screen.'
+    ] },
     { version: '1.1.3', date: 'December 26, 2026', main: 'A clear message shows while the app is working.', items: [
       'Sending feedback and checking for updates show a message until they’re finished.',
       'A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.'

@@ -22,7 +22,11 @@ If `version.js` is not changed, players keep the old copy and see no message.
 
 ## Feedback
 
-The grown-ups part (Help, then For grown-ups) sends stars and comments to the private App Feedback script, whose address is in `version.js`.
+Help, then Feedback, sends stars and comments to the private App Feedback script, whose address is in `version.js`. Vote for what’s next sends a ranked list the same way, as an Idea that starts with VOTE. The ideas are the `IDEAS` list in `game.js`.
+
+## Levels
+
+`LEVELS` in `game.js` sets each level's room size, cleaning width, dirt and hints. Beat the clock, Vacuum in the dark and Pro rows are separate switches.
 
 ## Files
 
@@ -31,6 +35,7 @@ The grown-ups part (Help, then For grown-ups) sends stars and comments to the pr
 | `index.html` | The screens and their looks |
 | `game.js` | The game, puzzles, saving, themes and backups |
 | `voice.mp3` | Every spoken line, in one recording. `VO` in `game.js` lists where each line starts and how long it is, so replace the two together |
+| `voice2.mp3` | Spoken lines added in 1.2.0, listed in `VO2` |
 | `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `sw.js` | Offline play and updates |

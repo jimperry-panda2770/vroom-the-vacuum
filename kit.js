@@ -149,12 +149,12 @@ const looks = (set, now) => `<div class="looks">${Object.entries(set).map(([k, t
 const tick = (name, on, text) => `<label class="check"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}>${text}</label>`;
 const backupHtml = what => `<p>Saves ${what} to a small file, so you can bring them back or move to a new phone.</p><button class="btn" type="button" data-do="bksave">Save a backup</button><label class="btn filel">Bring back a backup<input type="file" id="bkload" accept=".json,application/json"></label><p class="soft small">Bringing one back replaces what’s on this phone.</p>`;
 function saveFile(data, file) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: APP.id, version: APP.version, save: data })], { type: 'application/json' })); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
-// Children's games keep sharing, feedback and links behind a question. The answer holds for ten minutes.
+// Children's games keep sharing, backups and links behind a question. Feedback is open to everyone. The answer holds for ten minutes.
 let grownUntil = 0;
 ACTIONS.grown = () => {
   if (Date.now() < grownUntil) return ACTIONS.grownmenu();
   const a = 3 + Math.floor(Math.random() * 6), b = 6 + Math.floor(Math.random() * 4);
-  kitOpen('For grown-ups', `<form id="kgq"><p>This part has feedback, sharing, backups and help for grown-ups.</p><label class="field">What is ${a} times ${b}?<input name="n" inputmode="numeric" autocomplete="off"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Continue</button></form>`);
+  kitOpen('For grown-ups', `<form id="kgq"><p>This part has backups, sharing and links to our other apps.</p><label class="field">What is ${a} times ${b}?<input name="n" inputmode="numeric" autocomplete="off"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Continue</button></form>`);
   $('#kgq').onsubmit = e => { e.preventDefault(); if (+e.target.n.value === a * b) { grownUntil = Date.now() + 6e5; ACTIONS.grownmenu(); } else $('.err', e.target).textContent = 'That’s not it. Try again.'; };
 };
 async function readFile(input) { try { const j = JSON.parse(await input.files[0].text()); return j?.app === APP.id && j.save && typeof j.save === 'object' ? j.save : null; } catch { return null; } }
