@@ -40,3 +40,5 @@ html[data-text=xl] #sheet div.seg, html[data-text=xxl] #sheet .seg { display: gr
 #sheet .looks .sw-beach i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #1c7ea6 34%, #0f7f86 0 67%, #a8582a 0); }
 #sheet .looks .sw-night i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #27306e 34%, #3b2a72 0 67%, #1d3b66 0); }
 #sheet .looks .sw-snow i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #3f7196 34%, #4a6a9c 0 67%, #4d7488 0); }
+/* The four kinds of feedback sit two by two, so the words fit at every text size */
+#sheet fieldset.seg:has([name=kind]) { display: grid; grid-template-columns: 1fr 1fr; } #sheet fieldset.seg:has([name=kind]) legend { grid-column: 1/-1; } #sheet fieldset.seg:has([name=kind]) label { border: 2px solid var(--e); margin: 0 -2px -2px 0; }
