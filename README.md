@@ -24,6 +24,10 @@ If `version.js` is not changed, players keep the old copy and see no message.
 
 Help, then Feedback, sends stars and comments to the private App Feedback script, whose address is in `version.js`. Vote for what’s next sends a ranked list the same way, as an Idea that starts with VOTE. The ideas are the `IDEAS` list in `game.js`.
 
+## Feedback
+
+`APP.context()` in `game.js` describes the last thing played, the level and the settings. `kit.js` adds it to the end of a comment, in square brackets, when the box on the form is ticked.
+
 ## Levels
 
 `LEVELS` in `game.js` sets each level's room size, cleaning width, dirt and hints. Beat the clock, Vacuum in the dark and Pro rows are separate switches.

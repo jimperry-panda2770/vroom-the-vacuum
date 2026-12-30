@@ -3,13 +3,20 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.5.0',
+  version: '1.6.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.6.0', date: 'December 29, 2026', main: 'Animals to find, races in the whole house, and tougher levels.', items: [
+      'Animals: find the brown dog, the green frog and more. The color matters.',
+      'Whole house: just clean, race the clock, or race the robot. Win for a bonus star.',
+      'Medium and Hard are tougher, with bigger and messier rooms, a narrower path and two cat messes. Best times on those levels start fresh.',
+      'On Medium and Hard, you can tap a toy and then the basket. Dragging still works.',
+      'Feedback can include what you were playing and your settings. The form shows them first, and you can untick it.'
+    ] },
     { version: '1.5.0', date: 'December 27, 2026', main: 'Your place is saved, plus a pause button and captions.', items: [
       'Half-cleaned rooms, the whole house and the lawn keep your place, even if you leave by accident. Come back and choose Keep going or Start over.',
       'A pause button on every room and chore. The game also pauses by itself if you leave it.',

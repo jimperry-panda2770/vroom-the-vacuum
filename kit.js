@@ -49,16 +49,16 @@ ACTIONS.read = b => {
 const phoneId = () => { let p = store.get('phone'); if (!p) store.set('phone', p = newId()); return p; };
 const WORDS5 = ['', 'Not good', 'Could be better', 'It’s okay', 'Good', 'Love it'];
 ACTIONS.feedback = () => {
-  const had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
+  const about = APP.context?.() || '', had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
   open('Feedback', `<form id="fb"><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${WORDS5[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? WORDS5[had] : 'Tap a star'}</output></fieldset>
     <fieldset class="seg"><legend>What would you like to tell us?</legend>${['Idea', 'Problem', 'Question'].map((k, i) => `<label><input type="radio" name="kind" value="${k}" ${i ? '' : 'checked'}><span>${k}</span></label>`).join('')}</fieldset>
-    <label class="field">Comment <span class="soft">(optional)</span><textarea name="comment" rows="4" maxlength="1000"></textarea></label>
-    <p class="err" role="alert"></p><button class="btn main" type="submit">Send</button><p class="soft small">Sends your stars, comment and the app’s version. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel');
+    <label class="field">Comment <span class="soft">(optional)</span><textarea name="comment" rows="4" maxlength="700"></textarea></label>
+    ${about ? `<label class="ctx"><input type="checkbox" name="ctx" checked><span>Include what I was playing<small>${about}</small></span></label>` : ''}<p class="err" role="alert"></p><button class="btn main" type="submit">Send</button><p class="soft small">Sends your stars, comment and the app’s version. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel');
   const f = $('#fb'); f.oninput = e => { if (e.target.name === 'stars') $('output', f).textContent = WORDS5[e.target.value]; };
   f.onsubmit = async e => {
-    e.preventDefault(); const d = new FormData(f), stars = +d.get('stars') || 0, comment = d.get('comment').trim();
+    e.preventDefault(); const d = new FormData(f), stars = +d.get('stars') || 0, comment = d.get('comment').trim(), extra = comment && about && d.get('ctx') ? `\n\n[${about}]` : '';
     if (!comment && (!stars || stars === had)) { $('.err', f).textContent = stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.'; return; }
-    const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, admin: !!self.IS_ADMIN });
+    const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment: comment + extra, admin: !!self.IS_ADMIN });
     if (!store.set('outbox', box.slice(-20))) { $('.err', f).textContent = 'This phone wouldn’t save it. Check that private browsing is off.'; return; }
     if (stars) store.set('stars', stars);
     Working.show('Sending…'); const left = await sendBox(); close(); Working.done(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');

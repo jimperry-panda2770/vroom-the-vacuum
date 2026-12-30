@@ -3,7 +3,7 @@
    game.js calls Chores(api) once, with its drawing helpers, sounds and saved progress. Each job is one object:
    { hint, voice, start(), frame(dt), draw(g), down(), move(), up(), progress(), status() }. Nobody can lose any of them. */
 self.Chores = api => {
-const { $, rnd, pick, clamp, mixup, box, dot, poly, line, star, heart, vac, cat, tre, bit, shade, scene, furniture, ROOMS, F, TAU, calm, save, keep, beep, voice, hum, SKINS, tick, onExit, onStar, wip, flags, hold: holdOn, sure } = api;
+const { $, rnd, pick, clamp, mixup, box, dot, poly, line, star, heart, vac, cat, tre, bit, shade, scene, furniture, ROOMS, F, TAU, calm, save, keep, beep, voice, hum, SKINS, tick, onExit, onStar, wip, flags, played, hold: holdOn, sure } = api;
 const { sofa, plant, table, blocks, cushion, shelf } = furniture, INK = '#2b1d3a';
 const cv = $('jc'), g = cv.getContext('2d');
 let W = 400, H = 600, S = 1, T = 0, job = null, key = '', sparks = [], ended = false, idle = 0, hintT = 0;
@@ -58,15 +58,29 @@ const erase = (f, ax, ay, bx, by, r) => { f.globalCompositeOperation = 'destinat
 const suck = (bits, m, R, dt) => { let n = 0; for (const b of bits) { if (!b.q && segD(b.x, b.y, m.px, m.py, m.x, m.y) < R + 7) b.q = .01; if (b.q && b.q < 1) { b.q = Math.min(1, b.q + dt * 5); b.x += (m.x - b.x) * b.q * .5; b.y += (m.y - b.y) * b.q * .5; b.r += dt * 12; if (b.q >= 1) { n++; } } } if (n) beep(rnd(420, 760), 0, .07, .08, rnd(900, 1200)); return n; };
 const bitAt = (x, y, cols) => { const h = Math.random(); return { k: h < .5 ? 'bit' : h < .8 ? 'fur' : 'bun', x, y, r: rnd(0, TAU), s: rnd(.8, 1.25), c: pick(cols), q: 0, h: Math.random() }; };
 const bolt = (x, y) => { g.save(); g.translate(x, y); const z = calm ? 1 : 1 + Math.sin(T * 4) * .08; g.scale(z, z); dot(g, 0, 0, 28, '#ffe27a77'); box(g, -11, -15, 22, 32, 5, '#27a567'); box(g, -5, -20, 10, 6, 2, INK); poly(g, '#ffd23f', 3, -12, -8, 3, -1, 3, -3, 14, 8, -2, 1, -2); g.restore(); };
-const BR = () => [35, 29, 24][lvl()];
+const BR = () => [35, 26, 21][lvl()];
 
 const JOBS = {};
 /* ---------- the whole house: six rooms, joined by doorways ---------- */
 JOBS.house = (() => {
   const TW = 414, TH = 480, B = 14, PLAN = [[1, 5], [0, 3], [2, 4]], DOOR = { 0: 8, 3: 66, 2: 194, 4: 206 }; // where the door in each back wall is
-  const ww = TW * 2 + B, wh = TH * 3 + B; let floor, film, f, solids, m, can, c, bits, got, bag, clean;
+  const ww = TW * 2 + B, wh = TH * 3 + B; let floor, film, f, solids, m, can, c, bits, got, bag, clean, mode = '', going, time, goal, late, rob, mine, grid;
+  const bestKey = () => lvl() + '-house', mmss = t => { t = Math.max(0, Math.ceil(t)); return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); }, share = n => Math.round(n / c.cells.length * 100);
+  // the robot always heads for the nearest dirty spot it can drive to
+  const GC = 18, gw = Math.ceil(ww / GC), gh = Math.ceil(wh / GC), RV = () => [42, 58, 82][lvl()];
+  const route = () => { const s = Math.floor(rob.y / GC) * gw + Math.floor(rob.x / GC), from = new Int32Array(gw * gh).fill(-1), q = [s]; from[s] = s; for (let h = 0; h < q.length; h++) { const n = q[h], cell = grid.dirt[n]; if (cell && cell.on) { const p = []; for (let k = n; k !== s; k = from[k]) p.unshift(k); return p.length ? p : [n]; } for (const d of [1, -1, gw, -gw]) { const k = n + d; if (k >= 0 && k < from.length && from[k] < 0 && grid.walk[k]) { from[k] = n; q.push(k); } } } return []; };
   const free = (x, y, r) => x > r + B && x < ww - r - B && y > F + r && y < wh - r - B && !solids.some(o => hitBox(o, x, y, o.wall ? r : r - 3));
-  return { name: 'Whole house', hint: 'Vacuum every room. Go through the doors!', voice: 'jhouse', done: 'The whole house is spotless!', dv: 'dhouse', ww, wh,
+  const drive = dt => {
+    let go = RV() * dt; while (go > .01) { if (!rob.path.length) { rob.path = route(); if (!rob.path.length) return; } const k = rob.path[0], tx = k % gw * GC + 9, ty = (k / gw | 0) * GC + 9, dx = tx - rob.x, dy = ty - rob.y, d = Math.hypot(dx, dy); if (d > .5) rob.a = Math.atan2(dy, dx); const st = Math.min(go, d), ox = rob.x, oy = rob.y; if (d > .01) { rob.x += dx / d * st; rob.y += dy / d * st; } go -= Math.max(st, .01); rob.n += c.sweep(ox, oy, rob.x, rob.y, 22); erase(f, ox, oy, rob.x, rob.y, 22); if (st >= d - .01) rob.path.shift(); }
+    for (const b of bits) if (!b.q && Math.hypot(b.x - rob.x, b.y - rob.y) < 24) b.q = 1;
+  };
+  const robot = (x, y) => { dot(g, x + 3, y + 7, 25, '#0003', 22); dot(g, x, y, 25, '#2a5aa3'); dot(g, x, y - 1, 23, '#3a7bd5'); dot(g, x, y - 1, 16, '#cfe2fb'); const a = rob.a, ex = Math.cos(a) * 4, ey = Math.sin(a) * 3; [-1, 1].forEach(i => { dot(g, x + i * 6 + ex, y - 4 + ey, 4.6, '#fff'); dot(g, x + i * 6 + ex * 1.3, y - 4 + ey * 1.3, 2.8, INK); }); line(g, INK, 2.2, g => g.arc(x + ex, y + 3 + ey, 4.5, .3, Math.PI - .3)); line(g, '#2a5aa3', 3, g => { g.moveTo(x, y - 22); g.lineTo(x, y - 31); }); dot(g, x, y - 33, 4.5, !calm && going && T * 3 % 2 < 1 ? '#ff6b5e' : '#ffd23f'); };
+  return { name: 'Whole house', get hint() { return mode === 'robot' ? 'Race the robot!' : mode === 'clock' ? 'Beat the clock!' : 'Vacuum every room. Go through the doors!'; }, get voice() { return mode === 'robot' ? 'racego' : mode === 'clock' ? 'clock' : 'jhouse'; }, ww, wh,
+    get done() { if (mode === 'robot') { const a = share(mine), b = 100 - a; return a > b ? `You cleaned ${a}%, and the robot cleaned ${b}%!` : `Great teamwork! You cleaned ${a}%, and the robot ${b}%.`; } if (mode === 'clock') return late ? `All clean in ${mmss(time)}! The time to beat is ${mmss(goal)}.` : `You beat the clock: ${mmss(time)}!`; return 'The whole house is spotless!'; },
+    get dv() { return ['dhouse', ...(mode === 'robot' ? [mine * 2 > c.cells.length ? 'rwin' : 'rlose'] : mode === 'clock' && !late ? ['beat'] : [])]; },
+    get racing() { return !!mode; },
+    // asked each time a new house is started
+    ask(go) { const b = save.best[bestKey()]; holdOn('Whole house', b ? `Your best time is ${mmss(b / 10)}.` : 'Just clean, or make it a race?', [['Just clean', ''], ['Race the clock', 'clock'], ['Race the robot', 'robot']].map(([t, k]) => [t, () => { mode = k; go(); }])); voice(['racewhat']); },
     start() {
       solids = []; floor = canvas(ww, wh); const k = floor.getContext('2d'), fur = []; k.fillStyle = INK; k.fillRect(0, 0, ww, wh);
       PLAN.forEach((r, j) => r.forEach((id, i) => { const x = B + i * TW, y = j * TH, R = ROOMS[id]; k.save(); k.translate(x, y); k.beginPath(); k.rect(0, 0, 400, TH); k.clip(); scene(k, R, 400, TH); const it = R.items(400, TH); it.forEach(o => o.d(k, o)); k.restore();
@@ -78,19 +92,25 @@ JOBS.house = (() => {
       for (const p of c.cells) p.r = (p.y / TH | 0) * 2 + ((p.x - B) / TW | 0); clean = Array.from({ length: 6 }, () => [0, 0]); for (const p of c.cells) clean[p.r][1]++;
       film = canvas(ww, wh); f = film.getContext('2d'); f.fillStyle = 'rgba(112,92,74,.46)'; for (const p of c.cells) f.fillRect(p.x - 9, p.y - 9, 18, 18);
       bits = []; const n = c.cells.length / 9 * [.8, 1, 1.2][lvl()] | 0; for (let i = 0; i < n; i++) { const p = pick(c.cells), id = PLAN[p.r >> 1][p.r & 1]; bits.push(bitAt(p.x + rnd(-6, 6), p.y + rnd(-6, 6), ROOMS[id].bits)); }
-      got = 0; bag = .05; center(m, ww, wh);
+      got = 0; bag = .05; center(m, ww, wh); going = late = false; time = mine = 0; goal = (save.best[bestKey()] || [3000, 3900, 4800][lvl()]) / 10;
+      grid = { walk: new Uint8Array(gw * gh), dirt: [] }; for (let i = 0; i < gw * gh; i++) grid.walk[i] = free(i % gw * GC + 9, (i / gw | 0) * GC + 9, 13) ? 1 : 0; for (const p of c.cells) grid.dirt[Math.floor(p.y / GC) * gw + Math.floor(p.x / GC)] = p;
+      rob = { x: B + TW + 9 * 18, y: TH * 2 + 9 * 18 + 90, a: 0, path: [], n: 0 }; for (let r = 0; r < 12 && !grid.walk[Math.floor(rob.y / GC) * gw + Math.floor(rob.x / GC)]; r++) rob.y += GC;
     },
-    pack: () => c.n ? { c: flags(c.cells), m: [r2(m.x), r2(m.y)], g: r2(bag), b: bits.filter(b => !b.q).map(b => [b.k, r2(b.x), r2(b.y), r2(b.r), r2(b.s), b.c, r2(b.h)]) } : null,
-    revive(o) { if (o.c.length !== c.cells.length) return false; c.n = thaw(f, c.cells, o.c, 15); bits = o.b.map(b => ({ k: b[0], x: b[1], y: b[2], r: b[3], s: b[4], c: b[5], h: b[6], q: 0 })); bag = o.g;[m.x, m.y] = o.m; can = { x: m.x, y: m.y + 60 }; for (const p of c.cells) if (!p.on) clean[p.r][0]++; clean.forEach(r => { if (r[0] >= r[1] * .94) r.ok = 1; }); center(m, ww, wh); return true; },
+    pack: () => c.n ? { race: mode, tm: r2(time), late: late ? 1 : 0, gl: goal, me: mine, rb: [r2(rob.x), r2(rob.y), rob.n], c: flags(c.cells), m: [r2(m.x), r2(m.y)], g: r2(bag), b: bits.filter(b => !b.q).map(b => [b.k, r2(b.x), r2(b.y), r2(b.r), r2(b.s), b.c, r2(b.h)]) } : null,
+    revive(o) { if (o.c.length !== c.cells.length) return false; mode = o.race === 'clock' || o.race === 'robot' ? o.race : ''; time = +o.tm || 0; late = !!o.late; goal = +o.gl || goal; mine = +o.me || 0; if (o.rb && grid.walk[Math.floor(o.rb[1] / GC) * gw + Math.floor(o.rb[0] / GC)])[rob.x, rob.y, rob.n] = o.rb; c.n = thaw(f, c.cells, o.c, 15); bits = o.b.map(b => ({ k: b[0], x: b[1], y: b[2], r: b[3], s: b[4], c: b[5], h: b[6], q: 0 })); bag = o.g;[m.x, m.y] = o.m; can = { x: m.x, y: m.y + 60 }; for (const p of c.cells) if (!p.on) clean[p.r][0]++; clean.forEach(r => { if (r[0] >= r[1] * .94) r.ok = 1; }); center(m, ww, wh); return true; },
     left: () => { const n = clean.filter(r => r.ok).length; return n ? `You cleaned ${n} of 6 rooms.` : `You left the house ${Math.floor(c.done * 100)}% clean.`; },
     frame(dt) {
-      if (ptr.on) { m.go(...aim(), dt, 560); const h = c.sweep(m.px, m.py, m.x, m.y, BR()); if (h) { idle = 0; bag = Math.min(1, bag + h / c.cells.length); } erase(f, m.px, m.py, m.x, m.y, BR()); } else m.moving = false;
+      if (ptr.on) going = true;
+      if (going && !ended && mode === 'clock') { time += dt; if (!late && time > goal) { late = true; say('Time’s up, but you can still finish!'); voice(['late'], 2); } }
+      if (going && !ended && mode === 'robot') drive(dt);
+      if (ptr.on) { m.go(...aim(), dt, 560); const h = c.sweep(m.px, m.py, m.x, m.y, BR()); if (h) { mine += h; idle = 0; bag = Math.min(1, bag + h / c.cells.length); } erase(f, m.px, m.py, m.x, m.y, BR()); } else m.moving = false;
       got += suck(bits, ptr.on ? m : { ...m, px: -99, py: -99, x: m.x, y: m.y }, ptr.on ? BR() : -99, dt); hum(ptr.on);
       clean.forEach(r => { r[0] = 0; }); for (const p of c.cells) if (!p.on) clean[p.r][0]++; clean.forEach((r, i) => { if (!r.ok && r[0] >= r[1] * .94) { r.ok = 1; chime([659, 784, 1047]); say(ROOMS[PLAN[i >> 1][i & 1]].n + ' is clean!'); burst(m.x, m.y, 16, GOLD); } });
-      follow(m, ww, wh, dt); if ((c.done >= .95 || c.done >= .88 && idle > 15) && !ended) { for (const b of bits) if (!b.q) b.q = .01; c.cells.forEach(p => { p.on = 0; }); c.n = c.cells.length; clean.forEach(r => { r.ok = 1; }); f.clearRect(0, 0, ww, wh); finish(); }
+      follow(m, ww, wh, dt); if ((c.done >= .95 || c.done >= .88 && idle > 15) && !ended) { for (const b of bits) if (!b.q) b.q = .01; c.cells.forEach(p => { p.on = 0; }); c.n = c.cells.length; clean.forEach(r => { r.ok = 1; }); f.clearRect(0, 0, ww, wh); let plus = 0; if (mode === 'robot') { const all = c.cells.length, left = all - mine - rob.n; mine += Math.round(left * mine / Math.max(1, mine + rob.n)); rob.n = all - mine; plus = mine * 2 > all ? 1 : 0; } if (mode === 'clock') { plus = late ? 0 : 1; const b = save.best[bestKey()], t = Math.max(1, Math.round(time * 10)); if (!b || t < b) save.best[bestKey()] = t; } finish(plus); }
     },
-    draw() { g.drawImage(floor, 0, 0); g.drawImage(film, 0, 0); for (const b of bits) if (b.q < 1 && inView(b.x, b.y)) bit(g, b); if (c.done > .8) glint(c); PLAN.flat().forEach((id, i) => { const [x, y] = ROOMS[id].cat(400, TH); if (i === 2) cat(g, B + (i % 2) * TW + x, (i >> 1) * TH + y, T, ended ? 'happy' : ''); }); rig(m, can, BR(), bag); if (!ended && (c.done > .8 || idle > 6)) arrow(m, c.near(m.x, m.y)); },
-    over() { const z = 24, x = W - 2 * z - 14, y = 10; box(g, x - 5, y - 5, 2 * z + 10, 3 * z + 10, 8, '#fff'); clean.forEach((r, i) => { const q = r[0] / r[1], a = x + (i % 2) * z, b = y + (i >> 1) * z; box(g, a + 1, b + 1, z - 2, z - 2, 4, '#c9b39c'); if (r.ok) { box(g, a + 1, b + 1, z - 2, z - 2, 4, '#4cb944'); star(g, a + z / 2, b + z / 2, 8, '#ffd23f'); } else { g.fillStyle = '#8fd67f'; g.fillRect(a + 2, b + z - 2 - (z - 4) * q, z - 4, (z - 4) * q); } }); dot(g, x + (m.x - B) / TW * z, y + m.y / TH * z, 4.5, INK); dot(g, x + (m.x - B) / TW * z, y + m.y / TH * z, 3, SKINS[save.skin][1]); },
+    draw() { g.drawImage(floor, 0, 0); g.drawImage(film, 0, 0); for (const b of bits) if (b.q < 1 && inView(b.x, b.y)) bit(g, b); if (c.done > .8) glint(c); PLAN.flat().forEach((id, i) => { const [x, y] = ROOMS[id].cat(400, TH); if (i === 2) cat(g, B + (i % 2) * TW + x, (i >> 1) * TH + y, T, ended ? 'happy' : ''); }); if (mode === 'robot') robot(rob.x, rob.y); rig(m, can, BR(), bag); if (!ended && (c.done > .8 || idle > 6)) arrow(m, c.near(m.x, m.y)); },
+    over() { if (mode) { const t = mode === 'clock' ? late ? 'Keep going!' : mmss(goal - time) + ' left' : ''; g.font = '700 17px Fredoka,sans-serif'; g.textAlign = 'left'; if (t) { box(g, 10, 9, g.measureText(t).width + 26, 34, 14, '#fff'); g.fillStyle = INK; g.fillText(t, 23, 32); } else { const a = share(mine), b = share(rob.n), w = 214; box(g, 10, 9, w, 38, 13, '#fff'); g.fillStyle = INK; g.fillText(`You ${a}%`, 21, 27); g.textAlign = 'right'; g.fillText(`Robot ${b}%`, 10 + w - 11, 27); box(g, 21, 33, w - 22, 8, 4, '#dcd6e4'); if (a) box(g, 21, 33, (w - 22) * a / 100, 8, 4, SKINS[save.skin][1]); if (b) box(g, 21 + (w - 22) * (1 - b / 100), 33, (w - 22) * b / 100, 8, 4, '#3a7bd5'); } }
+      const z = 24, x = W - 2 * z - 14, y = 10; box(g, x - 5, y - 5, 2 * z + 10, 3 * z + 10, 8, '#fff'); clean.forEach((r, i) => { const q = r[0] / r[1], a = x + (i % 2) * z, b = y + (i >> 1) * z; box(g, a + 1, b + 1, z - 2, z - 2, 4, '#c9b39c'); if (r.ok) { box(g, a + 1, b + 1, z - 2, z - 2, 4, '#4cb944'); star(g, a + z / 2, b + z / 2, 8, '#ffd23f'); } else { g.fillStyle = '#8fd67f'; g.fillRect(a + 2, b + z - 2 - (z - 4) * q, z - 4, (z - 4) * q); } }); dot(g, x + (m.x - B) / TW * z, y + m.y / TH * z, 4.5, INK); dot(g, x + (m.x - B) / TW * z, y + m.y / TH * z, 3, SKINS[save.skin][1]); },
     progress: () => c.done / .95, status: () => `${clean.filter(r => r.ok).length} of 6 rooms`,
     bot: () => ({ m, near: c.near(m.x, m.y), c }) };
 })();
@@ -121,7 +141,7 @@ JOBS.endless = (() => {
 /* ---------- the obstacle course: the cat rides the vacuum ---------- */
 JOBS.ride = (() => {
   const TWD = 380; let x, y, sp, things, len, coins, total, air, bump, tx, base, said;
-  const V = () => [165, 215, 270][lvl()];
+  const V = () => [165, 235, 295][lvl()];
   const puddle = (X, Y) => ({ x: X, y: Y, w: 74, h: 40, wet: 1, d(g, o) { dot(g, o.x + 37, o.y + 20, 37, '#54b3e8', 20); dot(g, o.x + 28, o.y + 14, 12, '#a5e3ff', 5); } });
   const cone = (X, Y) => ({ x: X, y: Y, w: 44, h: 50, d(g, o) { box(g, o.x, o.y + 40, 44, 10, 4, '#cf5a12'); poly(g, '#ff8a1f', o.x + 16, o.y, o.x + 28, o.y, o.x + 38, o.y + 42, o.x + 6, o.y + 42); poly(g, '#fff', o.x + 13, o.y + 14, o.x + 31, o.y + 14, o.x + 34, o.y + 26, o.x + 10, o.y + 26); } });
   return { name: 'Obstacle course', high: true, hint: 'Steer with your finger. Collect the coins!', voice: 'jride', dv: 'dride', get done() { return `You made it! ${coins} of ${total} coins.`; },
@@ -151,7 +171,7 @@ JOBS.ride = (() => {
 /* ---------- the lawn ---------- */
 JOBS.mow = (() => {
   let ww, wh, solids, m, c, tall, f, stripes, s, dir = 1;
-  const free = (x, y, r) => x > r && x < ww - r && y > 46 + r && y < wh - r && !solids.some(o => hitBox(o, x, y, r)), MR = () => [36, 31, 27][lvl()];
+  const free = (x, y, r) => x > r && x < ww - r && y > 46 + r && y < wh - r && !solids.some(o => hitBox(o, x, y, r)), MR = () => [36, 28, 23][lvl()];
   const bed = (x, y) => ({ x, y, w: 104, h: 62, d(k, o) { box(k, x - 3, y - 3, 110, 68, 28, '#b9a58c'); box(k, x + 4, y + 4, 96, 54, 23, '#6b4a2f'); for (let i = 0; i < 9; i++) { const a = x + 18 + (i % 5) * 17 + (i > 4 ? 8 : 0), b = y + 20 + (i > 4 ? 22 : 0), q = ['#f0433a', '#ffd23f', '#f0609a', '#8f63c4'][i % 4]; for (let j = 0; j < 5; j++) dot(k, a + Math.cos(j * 1.257) * 5, b + Math.sin(j * 1.257) * 5, 4.4, q); dot(k, a, b, 3.2, '#fff'); } } });
   const tree = (x, y) => ({ x, y, w: 84, h: 84, d(k) { dot(k, x + 48, y + 50, 46, '#0003'); [[42, 42, 42, '#2f7d46'], [30, 34, 27, '#3f9e4d'], [54, 40, 24, '#4cb058'], [40, 58, 20, '#3a9148']].forEach(q => dot(k, x + q[0], y + q[1], q[2], q[3])); [[26, 26], [58, 50], [40, 66]].forEach(q => dot(k, x + q[0], y + q[1], 5, '#f0433a')); } });
   const bath = (x, y) => ({ x, y, w: 56, h: 56, d(k) { dot(k, x + 32, y + 34, 28, '#0003'); dot(k, x + 28, y + 28, 28, '#c3cce2'); dot(k, x + 28, y + 28, 20, '#54b3e8'); dot(k, x + 22, y + 22, 6, '#a5e3ff', 3); dot(k, x + 36, y + 14, 8, '#ff9f1c', 6); dot(k, x + 43, y + 10, 5, '#ff9f1c'); } });
@@ -342,14 +362,16 @@ const size = () => { const w = cv.clientWidth, h = cv.clientHeight, d = Math.min
 let started = false;
 const begin = (o, quiet) => { size(); sparks = []; ended = false; started = false; idle = 0; ptr.on = false; buttons(); $('jend').hidden = true; job.start(o); if (o && !job.revive(o)) { wip.drop(key); job.start(); } if (!quiet) say(job.hint); bar(); };
 const open = k => { key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; const o = job.pack && wip.get(key); let back = false; try { begin(o); back = !!(o && job.pack()); } catch { wip.drop(key); begin(); }
-  if (!back) { voice([job.voice]); return; } $('jhint').hidden = true; frame(.001); holdOn('Keep going?', job.left(), [['Keep going', () => voice([job.voice])], ['Start over', again]]); voice(['cont']); };
+  if (!back) { if (job.ask) { $('jhint').hidden = true; frame(.001); job.ask(fromScratch); } else voice([job.voice]); return; } $('jhint').hidden = true; frame(.001); holdOn('Keep going?', job.left(), [['Keep going', () => voice([job.voice])], ['Start over', again]]); voice(['cont']); };
 // what's done so far is kept every few seconds, and when someone leaves
-const stash = () => { if (!job || ended || !job.pack) return; const o = job.pack(); if (o) wip.set(key, o); };
-const again = () => { wip.drop(key); if (key === 'snow') { save.snow = 0; keep(); } begin(); voice([job.voice]); };
+const stash = () => { note(); if (!job || ended || !job.pack) return; const o = job.pack(); if (o) wip.set(key, o); };
+const note = () => { if (job && !ended) played(`${job.name}${job.racing ? ', racing' : ''} (${job.status()})`); };
+const fromScratch = () => { begin(); voice([job.voice]); };
+const again = () => { wip.drop(key); if (key === 'snow') { save.snow = 0; keep(); } if (job.ask) { begin(undefined, true); frame(.001); job.ask(fromScratch); } else fromScratch(); };
 const pause = () => { if (!job || !$('hold').hidden) return; if (ended) { leave(); return; } if (ptr.on) { ptr.on = false; job.up?.(); } hum(false); stash();
   holdOn('Paused', job.pack ? 'Your place is saved.' : key === 'snow' ? 'Finished parts stay done if you leave.' : 'Take your time. Leaving starts this one over.', [['Keep going', () => {}], ['Start over', () => sure('this chore', again, pause)], ['Leave', leave]], 1); };
 const away = () => { if (job && !ended && started) pause(); else stash(); };
-const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([job.dv]); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
+const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); played(job.name + (job.racing ? ', racing' : '') + ' (finished)'); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([].concat(job.dv)); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
   const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
 const leave = () => { stash(); hum(false); job = null; $('job').hidden = true; onExit(); };
 const bar = () => { if (!job) return; const p = clamp(job.progress(), 0, 1); $('jf').style.width = p * 100 + '%'; $('jf').style.background = job.low && p < .25 ? '#f0433a' : ''; const s = job.status(); if ($('jp').textContent !== s) $('jp').textContent = s; };
@@ -378,5 +400,5 @@ const PIC = {
   car: k => { k.fillStyle = '#a5e3ff'; k.fillRect(0, 0, 200, 200); k.fillStyle = '#c9ccd8'; k.fillRect(0, 128, 200, 72); const [, a, b] = SKINS[save.skin]; box(k, 14, 84, 172, 58, 18, b); box(k, 14, 80, 172, 52, 18, a); poly(k, a, 48, 84, 70, 46, 134, 46, 156, 84); poly(k, '#c8f0ff', 60, 82, 76, 54, 98, 54, 98, 82); poly(k, '#c8f0ff', 106, 82, 106, 54, 128, 54, 144, 82); [54, 146].forEach(x => { dot(k, x, 142, 20, INK); dot(k, x, 142, 9, '#cfd6e6'); }); [[30, 78], [52, 66], [80, 100], [104, 92], [128, 106], [66, 90], [40, 100], [150, 96]].forEach((p, i) => { dot(k, p[0], p[1], 14 - i % 3 * 3, '#dff3fc'); dot(k, p[0] - 1, p[1] - 1, 12 - i % 3 * 3, '#fff'); }); box(k, 98, 30, 52, 34, 11, '#d99a10'); box(k, 98, 27, 50, 33, 11, '#ffd23f'); } };
 const menu = () => { const e = $('jl'); e.innerHTML = Object.entries(JOBS).map(([k, j]) => `<button type="button" data-j="${k}"><canvas width="200" height="200"></canvas>${j.name}</button>`).join(''); e.querySelectorAll('canvas').forEach(c => PIC[c.parentNode.dataset.j](c.getContext('2d'))); $('jbest').textContent = save.far ? `Your best in the Endless room is ${save.far} feet.` : 'Pick a job. Each one wins a star. Levels change these too.'; };
 $('jl').onclick = e => { const b = e.target.closest('button'); if (b) api.launch(() => open(b.dataset.j)); };
-return { frame, menu, open, leave, stash, away, get key() { return key; }, NAMES: Object.keys(JOBS), test: { JOBS, get job() { return job; }, ptr, get v() { return { W, H, cam, ended, T }; } } };
+return { frame, menu, open, leave, stash, away, get key() { return key; }, get racing() { return !!(job && job.racing); }, NAMES: Object.keys(JOBS), test: { JOBS, get job() { return job; }, ptr, get v() { return { W, H, cam, ended, T }; } } };
 };
