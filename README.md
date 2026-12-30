@@ -28,7 +28,7 @@ Help, then Feedback, sends stars and comments to the private App Feedback script
 
 `APP.context()` in `game.js` describes the last thing played, the level and the settings. `kit.js` sends it apart from the comment, as Details, when the box on the form is ticked.
 
-`snapshot.js` paints a small picture of the game when someone pauses or leaves. It stays in memory, and is sent only when the picture box on the form is ticked. The App Feedback script puts it in the Snapshots tab.
+Every screen has a Feedback button, or a speech bubble where there's less room. During play it's on the pause screen. `snapshot.js` paints a small picture of the screen it was tapped on. It stays in memory, and is sent only when the picture box on the form is ticked. The App Feedback script puts it in the Snapshots tab.
 
 ## Levels
 

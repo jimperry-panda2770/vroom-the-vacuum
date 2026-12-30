@@ -25,7 +25,7 @@ const Snapshot = (() => {
     if (skip && el.matches(skip) || /^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
     const s = getComputedStyle(el); if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return;
     const r = el.getBoundingClientRect(), box = new Path2D(), b = num(s.borderTopWidth), round = Math.min(num(s.borderTopLeftRadius) * (/%$/.test(s.borderTopLeftRadius) ? r.width / 100 : 1), r.width / 2, r.height / 2);
-    g.save(); g.globalAlpha *= num(s.opacity); box.roundRect(r.left, r.top, r.width, r.height, round);
+    g.save(); g.globalAlpha *= num(s.opacity); if (s.filter && s.filter !== 'none') g.filter = s.filter; box.roundRect(r.left, r.top, r.width, r.height, round);
     if (!clear(s.backgroundColor)) { g.fillStyle = s.backgroundColor; g.fill(box); }
     if (el.matches('[data-private]')) { g.fillStyle = '#888'; g.fill(box); g.restore(); return; }
     if (s.overflow !== 'visible' || /^(CANVAS|IMG)$/.test(el.tagName)) g.clip(box);
