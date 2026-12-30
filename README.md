@@ -24,7 +24,7 @@ The recorded voices are kept on the phone apart from the app, so an update doesn
 
 ## Feedback
 
-Help, then Feedback, sends stars and comments to the private App Feedback script, whose address is in `version.js`. Vote for what’s next sends a ranked list the same way, as an Idea that starts with VOTE. The ideas are the `IDEAS` list in `game.js`.
+Help, then Feedback, sends stars and comments to the private App Feedback script, whose address is in `version.js`. It is open to everyone. Vote on ideas is behind the grown-ups question, and its list comes from the same script.
 
 `APP.context()` in `game.js` describes the last thing played, the level and the settings. `kit.js` sends it apart from the comment, as Details, when the box on the form is ticked.
 
