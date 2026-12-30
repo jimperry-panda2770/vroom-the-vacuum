@@ -26,9 +26,9 @@ The recorded voices are kept on the phone apart from the app, so an update doesn
 
 Help, then Feedback, sends stars and comments to the private App Feedback script, whose address is in `version.js`. Vote for what’s next sends a ranked list the same way, as an Idea that starts with VOTE. The ideas are the `IDEAS` list in `game.js`.
 
-## Feedback
+`APP.context()` in `game.js` describes the last thing played, the level and the settings. `kit.js` sends it apart from the comment, as Details, when the box on the form is ticked.
 
-`APP.context()` in `game.js` describes the last thing played, the level and the settings. `kit.js` adds it to the end of a comment, in square brackets, when the box on the form is ticked.
+`snapshot.js` paints a small picture of the game when someone pauses or leaves. It stays in memory, and is sent only when the picture box on the form is ticked. The App Feedback script puts it in the Snapshots tab.
 
 ## Levels
 
@@ -47,6 +47,7 @@ Help, then Feedback, sends stars and comments to the private App Feedback script
 | `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
+| `snapshot.js` | Makes the picture for feedback. It can be used in any app |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |

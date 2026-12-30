@@ -368,12 +368,12 @@ const stash = () => { note(); if (!job || ended || !job.pack) return; const o = 
 const note = () => { if (job && !ended) played(`${job.name}${job.racing ? ', racing' : ''} (${job.status()})`); };
 const fromScratch = () => { begin(); voice([job.voice]); };
 const again = () => { wip.drop(key); if (key === 'snow') { save.snow = 0; keep(); } if (job.ask) { begin(undefined, true); frame(.001); job.ask(fromScratch); } else fromScratch(); };
-const pause = () => { if (!job || !$('hold').hidden) return; if (ended) { leave(); return; } if (ptr.on) { ptr.on = false; job.up?.(); } hum(false); stash();
+const pause = () => { if (!job || !$('hold').hidden) return; if (ended) { leave(); return; } if (ptr.on) { ptr.on = false; job.up?.(); } hum(false); stash(); api.look();
   holdOn('Paused', job.pack ? 'Your place is saved.' : key === 'snow' ? 'Finished parts stay done if you leave.' : 'Take your time. Leaving starts this one over.', [['Keep going', () => {}], ['Start over', () => sure('this chore', again, pause)], ['Leave', leave]], 1); };
 const away = () => { if (job && !ended && started) pause(); else stash(); };
 const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); played(job.name + (job.racing ? ', racing' : '') + ' (finished)'); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([].concat(job.dv)); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
   const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
-const leave = () => { stash(); hum(false); job = null; $('job').hidden = true; onExit(); };
+const leave = () => { stash(); hum(false); if (ended) api.look(); job = null; $('job').hidden = true; onExit(); };
 const bar = () => { if (!job) return; const p = clamp(job.progress(), 0, 1); $('jf').style.width = p * 100 + '%'; $('jf').style.background = job.low && p < .25 ? '#f0433a' : ''; const s = job.status(); if ($('jp').textContent !== s) $('jp').textContent = s; };
 $('jx').onclick = pause; $('jd').onclick = leave; $('ja').onclick = again;
 const place = e => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * W; ptr.y = (e.clientY - r.top) / r.height * H; ptr.touch = e.pointerType !== 'mouse'; };

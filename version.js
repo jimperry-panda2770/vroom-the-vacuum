@@ -3,13 +3,18 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.7.0',
+  version: '1.8.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.8.0', date: 'December 29, 2026', main: 'Add a picture of the game to your feedback.', items: [
+      'Pause or leave a game, then open Feedback. Tick Add this picture of the game to send the last game screen.',
+      'The picture shows only this game. Tap it to see all of it before you send. It’s never sent unless you tick the box.',
+      'Stars sent without a comment can now include what you were playing too.'
+    ] },
     { version: '1.7.0', date: 'December 29, 2026', main: 'Feedback has a plain Comment choice.', items: [
       'Under Feedback, choose Comment when it isn’t an idea, a problem or a question.'
     ] },

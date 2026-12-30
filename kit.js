@@ -49,26 +49,29 @@ ACTIONS.read = b => {
 const phoneId = () => { let p = store.get('phone'); if (!p) store.set('phone', p = newId()); return p; };
 const WORDS5 = ['', 'Not good', 'Could be better', 'It’s okay', 'Good', 'Love it'];
 ACTIONS.feedback = () => {
-  const about = APP.context?.() || '', had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
+  const about = APP.context?.() || '', shot = APP.picture?.() || '', had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length;
   open('Feedback', `<form id="fb"><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${WORDS5[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? WORDS5[had] : 'Tap a star'}</output></fieldset>
     <fieldset class="seg"><legend>What would you like to tell us?</legend>${['Idea', 'Problem', 'Question', 'Comment'].map((k, i) => `<label><input type="radio" name="kind" value="${k}" ${i ? '' : 'checked'}><span>${k}</span></label>`).join('')}</fieldset>
-    <label class="field">Comment <span class="soft">(optional)</span><textarea name="comment" rows="4" maxlength="700"></textarea></label>
-    ${about ? `<label class="ctx"><input type="checkbox" name="ctx" checked><span>Include what I was playing<small>${about}</small></span></label>` : ''}<p class="err" role="alert"></p><button class="btn main" type="submit">Send</button><p class="soft small">Sends your stars, comment, the app’s version and a random number for this phone. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel');
-  const f = $('#fb'); f.oninput = e => { if (e.target.name === 'stars') $('output', f).textContent = WORDS5[e.target.value]; };
+    <label class="field"><span>Comment <span class="soft">(optional)</span></span><textarea name="comment" rows="4" maxlength="700"></textarea></label>
+    ${about ? `<label class="ctx"><input type="checkbox" name="ctx" checked><span>Include what I was playing<small>${about}</small></span></label>` : ''}${shot ? `<div class="pic"><label class="ctx"><input type="checkbox" name="pic"><span>Add this picture of the game<small>Tap the picture to see all of it.</small></span></label><button type="button" class="thumb" aria-label="Show the whole picture" aria-expanded="false"><img src="${shot}" alt="The last game screen"></button></div>` : ''}<p class="err" role="alert"></p><p class="soft small">Sends your stars, comment, the app’s version and a random number for this phone. No name or email.${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel');
+  $('.foot', sheet).classList.add('duo'); $('.foot', sheet).insertAdjacentHTML('beforeend', '<button class="btn main" type="submit" form="fb">Send</button>'); // always in reach
+  const f = $('#fb'), th = $('.thumb', f); if (th) th.onclick = () => { const big = th.classList.toggle('big'); if (big) $('.body', sheet).scrollTop = 0; th.setAttribute('aria-expanded', big); th.setAttribute('aria-label', big ? 'Make the picture small again' : 'Show the whole picture'); };
+  f.oninput = e => { if (e.target.name === 'stars') $('output', f).textContent = WORDS5[e.target.value]; };
   f.onsubmit = async e => {
-    e.preventDefault(); const d = new FormData(f), stars = +d.get('stars') || 0, comment = d.get('comment').trim(), extra = comment && about && d.get('ctx') ? `\n\n[${about}]` : '';
-    if (!comment && (!stars || stars === had)) { $('.err', f).textContent = stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.'; return; }
-    const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment: comment + extra, admin: !!self.IS_ADMIN });
-    if (!store.set('outbox', box.slice(-20))) { $('.err', f).textContent = 'This phone wouldn’t save it. Check that private browsing is off.'; return; }
+    e.preventDefault(); const d = new FormData(f), stars = +d.get('stars') || 0, comment = d.get('comment').trim();
+    if (!comment && (!stars || stars === had)) { $('.err', f).textContent = stars ? 'Change your stars or add a comment.' : 'Tap a star or write a comment.'; $('.err', f).scrollIntoView({ block: 'nearest' }); return; }
+    const box = store.get('outbox') || []; box.push({ app: APP.id, id: newId(), phone: phoneId(), version: APP.version, stars: stars === had ? 0 : stars, kind: comment ? d.get('kind') : 'Rating', comment, details: about && d.get('ctx') ? about : '', ...(shot && d.get('pic') ? { picture: shot } : {}), admin: !!self.IS_ADMIN });
+    let noPic = false; const kept = () => store.set('outbox', box.slice(-20)); if (!kept() && !(noPic = box.at(-1).picture && delete box.at(-1).picture && kept())) { $('.err', f).textContent = 'This phone wouldn’t save it. Check that private browsing is off.'; return; }
     if (stars) store.set('stars', stars);
-    Working.show('Sending…'); const left = await sendBox(); close(); Working.done(left ? 'Saved. It will be sent later, by itself.' : 'Sent. Thank you!');
+    Working.show('Sending…'); const left = await sendBox(); close(); Working.done(left ? 'Saved. It will be sent later, by itself.' : noPic ? 'Sent, but without the picture. This phone is low on space.' : 'Sent. Thank you!');
   };
 };
 let sending = null;
 const sendBox = () => sending ||= (async () => {
   let box = store.get('outbox') || [];
   while (APP.inbox && box.length) {
-    let ok = false; try { const r = await fetch(APP.inbox, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]), signal: AbortSignal.timeout(20000) }); ok = (await r.json()).ok === true; } catch { /* no signal */ }
+    let ok = false, back = null; try { const r = await fetch(APP.inbox, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box[0]), signal: AbortSignal.timeout(20000) }); back = await r.json(); ok = back.ok === true; } catch { /* no signal */ }
+    if (!ok && box[0].picture && /too long/.test(back?.error)) { delete box[0].picture; store.set('outbox', box); continue; } // the words matter more than the picture
     if (!ok) break; const id = box[0].id; box = (store.get('outbox') || []).filter(m => m.id !== id); store.set('outbox', box);
   }
   return box.length;
