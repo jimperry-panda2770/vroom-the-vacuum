@@ -20,6 +20,8 @@ It installs to the home screen and works offline. There are no accounts, no ads 
 
 If `version.js` is not changed, players keep the old copy and see no message.
 
+The recorded voices are kept on the phone apart from the app, so an update doesn’t download them again. If a voice file changes, also raise `VOICE_NO` in `sw.js`.
+
 ## Feedback
 
 Help, then Feedback, sends stars and comments to the private App Feedback script, whose address is in `version.js`. Vote for what’s next sends a ranked list the same way, as an Idea that starts with VOTE. The ideas are the `IDEAS` list in `game.js`.
@@ -44,6 +46,7 @@ Help, then Feedback, sends stars and comments to the private App Feedback script
 | `voice2.mp3` | Spoken lines added since 1.2.0, listed in `VO2` |
 | `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
 | `version.js` | Version number, what's-new notes and web addresses |
+| `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |
