@@ -1,0 +1,47 @@
+'use strict';
+// Finds mistakes in the code. Run with: npm run lint. The rules are listed here, so no extra packages are needed.
+const names = list => Object.fromEntries(list.split(/\s+/).map(name => [name, 'readonly']));
+
+const browser = names('self window document navigator location localStorage indexedDB caches crypto fetch console matchMedia getComputedStyle addEventListener setTimeout clearTimeout setInterval clearInterval requestAnimationFrame structuredClone URL Blob FormData Event MessageChannel AbortSignal Request Response SpeechSynthesisUtterance Image Audio Storage DOMException MutationObserver NodeFilter innerWidth innerHeight history HTMLDialogElement CanvasRenderingContext2D Path2D dispatchEvent File FileReader TextEncoder TextDecoder');
+const node = names('require module process __dirname console setTimeout clearTimeout setInterval clearInterval Buffer URL structuredClone fetch AbortSignal');
+
+const rules = {
+  'no-undef': 'error', 'no-unused-vars': ['error', { args: 'after-used', caughtErrors: 'all' }], 'no-redeclare': 'error', 'no-dupe-keys': 'error', 'no-dupe-args': 'error', 'no-dupe-else-if': 'error', 'no-duplicate-case': 'error',
+  'no-unreachable': 'error', 'no-const-assign': 'error', 'no-func-assign': 'error', 'no-import-assign': 'error', 'no-self-assign': 'error', 'no-self-compare': 'error', 'no-cond-assign': 'error', 'no-constant-condition': 'error',
+  'no-empty': 'error', 'no-fallthrough': 'error', 'no-sparse-arrays': 'error', 'no-unsafe-finally': 'error', 'no-unsafe-negation': 'error', 'no-unsafe-optional-chaining': 'error', 'no-invalid-regexp': 'error', 'no-prototype-builtins': 'error',
+  'use-isnan': 'error', 'valid-typeof': 'error', 'getter-return': 'error', 'no-setter-return': 'error', 'no-loss-of-precision': 'error', 'no-async-promise-executor': 'error', 'no-promise-executor-return': 'off', 'no-shadow-restricted-names': 'error',
+  eqeqeq: ['error', 'always', { null: 'ignore' }], 'no-var': 'error', 'prefer-const': ['error', { destructuring: 'all' }], strict: ['error', 'global'],
+  // Safety: never run text as code, and never clear storage that our other apps share.
+  'no-eval': 'error', 'no-implied-eval': 'error', 'no-new-func': 'error', 'no-script-url': 'error', 'no-debugger': 'error',
+  'no-restricted-properties': ['error',
+    { object: 'document', property: 'write', message: 'Build page parts with textContent instead.' },
+    { object: 'localStorage', property: 'clear', message: 'All our apps share this storage. Remove only this app’s own keys.' },
+    { object: 'indexedDB', property: 'deleteDatabase', message: 'This would erase people’s information.' }],
+  'no-restricted-globals': ['error', { name: 'alert', message: 'Use Kit.open or Kit.toast.' }, { name: 'confirm', message: 'Use Kit.ask.' }, { name: 'prompt', message: 'Use a form in Kit.open.' }]
+};
+
+module.exports = [
+  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/'] },
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
+  { files: ['*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP') } }, rules: { ...rules, 'no-console': 'error' } },
+  // The shared files are written as "const Working = …", so the app can use the name.
+  { files: ['*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
+  { files: ['*.js'], ignores: ['saves.js', 'vote.js'], languageOptions: { globals: names('Saves Vote') } },
+  { files: ['working.js', 'saves.js', 'vote.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(Working|Saves|Vote)$' }] } },
+  { files: ['version.js', 'sw.js'], rules: { strict: 'off' } },
+  { files: ['sw.js'], languageOptions: { globals: names('importScripts') } },
+  { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
+  { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
+  // Browser tests hand some code to the page, so they use page names too.
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP ACTIONS ICONS Working Saves Vote PointerEvent') } } },
+  // The game and its older kit were written in a tighter style before these checks, and share their names with each other.
+  // Four names in game.js are left over and do nothing: first, z, total and vkey. They can go the next time game.js changes.
+  // The rules that find real mistakes and unsafe code still apply. Only style is relaxed, because tidying it would send everyone an update for nothing.
+  // Its older style compares with == in places. That finds no mistakes here, because both sides are always the same kind.
+  { files: ['game.js', 'chores.js', 'kit.js', 'vote.js'], languageOptions: { globals: names('CAPTIONS Chores Snapshot visualViewport ResizeObserver devicePixelRatio SpeechSynthesisUtterance speak $ ACTIONS ICONS open close esc icon store sheet newId toast say help hush row seg looks tick speech readFile saveFile shareText backupHtml startUpdates TEXTS kitOpen kitToast kitHelp banner AudioContext webkitAudioContext atob') } },
+  { files: ['game.js', 'chores.js', 'captions.js', 'snapshot.js', 'kit.js'], rules: { eqeqeq: 'off', 'no-empty': 'off', 'prefer-const': 'off', 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(first|z|total|vkey)$', ignoreRestSiblings: true }], strict: 'off', 'no-redeclare': ['error', { builtinGlobals: false }], 'no-self-assign': 'error' } },
+  // game.js uses most of what kit.js makes, so an unused name there isn't a mistake.
+  { files: ['kit.js', 'chores.js', 'captions.js', 'snapshot.js'], rules: { 'no-unused-vars': 'off' } },
+  // These tests use harmful addresses on purpose, to prove that they do nothing.
+  { files: ['tests/browser/injection.spec.js'], rules: { 'no-script-url': 'off' } }
+];

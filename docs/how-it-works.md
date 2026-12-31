@@ -1,0 +1,70 @@
+# How Vroom the vacuum works
+
+General guides, such as branches, versions, publishing and recovery, are in [PWA-Template](https://github.com/jimperry-panda2770/PWA-Template/tree/main/docs). This page covers only what is particular to this game.
+
+## What is saved, and where
+
+Everything is on this device. There are no accounts. **Only a backup file survives clearing the browser's data.**
+
+| Name | Holds |
+| --- | --- |
+| `vroom1` | Stars, rooms done, treasures, puzzles, what was bought, best times and most settings |
+| `vroom-wip` | Unfinished rooms and chores |
+| `vroom1.damaged`, `vroom-wip.damaged` | Copies of a save that couldn't be read, so it isn't lost |
+| `vroom-the-vacuum.look` | The theme, the text size and high contrast |
+| `vroom-the-vacuum.last` | What was played last, in words, for feedback |
+| `vroom-the-vacuum.version` | The version last opened, to say "Updated to version X" once |
+| `vroom-the-vacuum.stars`, `.phone`, `.outbox` | The last rating, a random number for this device, and feedback waiting to be sent |
+| `vroom-the-vacuum.voter`, `.votes`, `.votes.draft`, `.votes.wait`, `.ideas` | Voting |
+
+**The first two don't begin like the rest.** Never "fix" this. A renamed place looks empty to the game. `vroom-ver` is from the first versions, and is taken away after it is read.
+
+All our apps share one web address and one storage area, so the beginning of each name keeps them apart.
+
+### The shape of `vroom1`
+
+- `done`, `pzd` and `tre`: rooms, puzzles and treasures, each by number. `stars` can be spent, so it goes up and down.
+- `own` is what was bought, such as `hats1`. `hat`, `walls` and `rugs` are what is in use. `skin` is the vacuum.
+- `lvl` is 0, 1 or 2. `clock`, `dark` and `lanes` are the extra challenges.
+- `best` holds times in tenths of a second, such as `0-3` for Easy, room 3. `tune` means they are from after the rooms grew in 1.6.0.
+- `find` is the kind of blocks. `bag` and `lastk` keep Mix from repeating, and `abc`, `num` and so on count how far each has come.
+- `far` is the best of Endless room, `snow` the part of Snow day, and `help` the real chores.
+
+### The shape of `vroom-wip`
+
+`r0` to `r6` are rooms, and the rest are chores by name. `l` is the level. In a room, `c` and `d` are the floor and the dust, a digit for each spot. **If the number of spots changes, the room is thrown away.** So moving furniture or changing sizes makes people start their room over. `tests/room.json` is a real one from version 1.10.1.
+
+### Changing it is high risk
+
+What comes from a backup file or the old address's link goes through `take()`, which lets in only known parts and sensible numbers. What is already on the device doesn't go through it. A backup has no unfinished rooms. Before any change:
+
+1. Add a test that opens progress saved by the published version, and see it fail.
+2. Teach the game the new part, beside `let save=` and in `take()` too. Keep reading the old one.
+3. Compare the stars, rooms, treasures and times afterward.
+
+## The voice
+
+Every spoken line is in `voice.mp3` or `voice2.mp3`. `VO` and `VO2` in `game.js` say where each begins and how long it is. `tests/unit/voices.test.js` checks that they match `captions.js` and the chores. Read aloud, in Help, uses the phone's own voice instead.
+
+## What leaves the device
+
+| To | When | What is sent |
+| --- | --- | --- |
+| The App Feedback script (Google) | When someone presses Send | Stars, kind, comment, the version and random numbers. With its box ticked, the screen, what was played last, the level and the settings. With the other box ticked, a picture of the screen |
+| The App Feedback script (Google) | When someone opens or sends Vote on ideas | To open it, only the game's name. To vote, the thumbs and random numbers |
+
+The box for what was played starts ticked, and shows its words. The box for the picture starts empty. The tests check each of these. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`.
+
+## Offline use and updates
+
+`sw.js` keeps a copy of every file under the game's version. A new version downloads in the background and waits for **Update now**. In the middle of cleaning, a dot on Rooms waits instead. A download that fails is dropped, and the old version keeps working. The voices are kept apart from the rest, so an update doesn't download those 2.5 MB again.
+
+Any change to a file people download needs a higher version. Otherwise it never reaches their devices.
+
+## How it differs from the template
+
+- **It still has its older `kit.js` and `kit.css`.** `olderKit` in `scripts/app-facts.js` says so, and `npm run check:kit` allows it. `working.js`, `saves.js`, `vote.js` and their styles are already the shared ones, and are compared.
+- Its own saving code, in `game.js`.
+- Most looks are inside `index.html`, so the security policy allows inline styles. It never allows inline code.
+- `snapshot.js` makes the picture for feedback. It is the shared one.
+- `qr.svg` has to be made again if the game's address ever changes.
