@@ -7,6 +7,18 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.11.1] - 2026-12-31
+
+### Fixed
+- Red buttons went from `#f0433a` to `#d42f26`. White words on them now have a contrast of 4.96. It was 3.77.
+- At 320 pixels wide, headings no longer touch the buttons beside them.
+
+### Security
+- The row of letters to find goes through `esc()`. Only something already on the device could change it, and code in it was already blocked.
+
+### Saved data
+- No change to what is stored. When the game opens, `mend()` checks the progress on the device with the same rules as a backup. A part that makes no sense gets its starting value. Everything else stays as it was, also parts this version doesn't know. An unfinished room whose numbers or letters make no sense is started again.
+
 ## [1.11.0] - 2026-12-30
 
 ### Added

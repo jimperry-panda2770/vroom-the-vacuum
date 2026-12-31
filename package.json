@@ -1,6 +1,6 @@
 {
   "name": "vroom-the-vacuum",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "private": true,
   "description": "Checks and tests for Vroom the vacuum. The game itself needs none of this.",
   "engines": {

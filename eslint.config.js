@@ -38,7 +38,7 @@ module.exports = [
   // still apply. Only style is relaxed, because tidying it would send everyone an update for nothing.
   // Four names in game.js are left over and do nothing: first, z, total and vkey. They can go the next time that part changes.
   // Its older style compares with == in places. That finds no mistakes here, because both sides are always the same kind.
-  { files: ['game.js', 'chores.js'], languageOptions: { globals: names('CAPTIONS Chores visualViewport ResizeObserver devicePixelRatio ACTIONS close row seg looks tick store icon backupHtml readFile saveFile TEXTS MODES kitOpen kitToast kitHelp AudioContext webkitAudioContext atob') } },
+  { files: ['game.js', 'chores.js'], languageOptions: { globals: names('esc CAPTIONS Chores visualViewport ResizeObserver devicePixelRatio ACTIONS close row seg looks tick store icon backupHtml readFile saveFile TEXTS MODES kitOpen kitToast kitHelp AudioContext webkitAudioContext atob') } },
   { files: ['game.js', 'chores.js', 'captions.js'], rules: { eqeqeq: 'off', 'no-empty': 'off', 'prefer-const': 'off', 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(first|z|total|vkey)$', ignoreRestSiblings: true }], strict: 'off', 'no-redeclare': ['error', { builtinGlobals: false }], 'no-self-assign': 'error' } },
   { files: ['names.js', 'chores.js', 'captions.js'], rules: { 'no-unused-vars': 'off' } },
   // These tests use harmful addresses on purpose, to prove that they do nothing.

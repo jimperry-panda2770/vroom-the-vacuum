@@ -29,7 +29,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 2. **The main storage names are `vroom1` and `vroom-wip`. The rest start with `vroom-the-vacuum.`** Never rename any of them, or `id` in `version.js`. Children would lose their stars.
 3. This game has its own way of saving, in `game.js`. `vroom1` has no upgrade steps: what is missing is filled in from the list beside `let save=`. `vroom-wip` holds unfinished rooms and chores, and one that no longer fits is thrown away. Keep reading every older shape. Rename or remove nothing without Jim's yes for that exact change.
 4. Before changing the shape, add a test that opens a game saved by the published version. Keep `tests/samples.js` in the old shape for it.
-5. Anything from a file or a link goes through `take()`, which lets in only known parts and sensible numbers. Add a new part there too. A link never replaces progress that someone already has.
+5. Anything from a file or a link goes through `take()`, which lets in only known parts and sensible numbers. Add a new part there too. `mend()` uses the same rules for what is already on the device, and keeps parts it doesn't know. A link never replaces progress that someone already has.
    **Moving furniture, or changing a room's size, throws away unfinished rooms.** Say so before doing it.
 6. **Never suggest clearing site data, reinstalling or erasing to fix a problem.** Save a backup file first.
 7. Never call `localStorage.clear()`. All our apps share one web address, so it would erase the others too.

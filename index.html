@@ -13,7 +13,7 @@
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fredoka-500.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fredoka-600.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fredoka-700.woff2) format("woff2")}
-:root{--wall:#2a9d9a;--ink:#2b1d3a;--sun:#ffd23f;--hot:#f0433a}
+:root{--wall:#2a9d9a;--ink:#2b1d3a;--sun:#ffd23f;--hot:#d42f26}
 :root{--menu:#6b3fa0;--start:#1c7471}
 :root[data-look=garden]{--menu:#24623a;--start:#1d5a35}
 :root[data-look=beach]{--menu:#0f5270;--start:#0f5a78}
@@ -186,7 +186,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #intro .pair:has([data-do=feedback]){grid-template-columns:1fr 1.25fr 1fr;gap:8px}#intro .pair:has([data-do=feedback]) button{padding:0 4px;font-size:18px}
 #hold .low{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}#hold #hb .low button{min-height:46px;font-size:18px;padding:0 6px;background:none;color:var(--cardink);box-shadow:inset 0 0 0 2.5px var(--cardink)}
 @media(max-height:560px){#win{align-items:flex-start;overflow-y:auto;touch-action:pan-y}#win .card{margin:auto;padding:12px 18px 14px;width:min(520px,100%)}#win .ba{display:none}#prize{width:84px;height:84px}#win .card h2{font-size:28px}#win .card p{margin:4px 0 8px}#win .two button{min-height:52px}}
-@media(max-width:430px){#puz h2{font-size:21px}#house .top{gap:8px}#house .top h2{font-size:25px}#house .tb{gap:6px}#house .tb button:not(.fbk){padding:0 12px}}
+@media(max-width:430px){#puz h2{font-size:21px}#house .top{gap:8px}#house .top h2{font-size:25px}#house .tb{gap:6px}#house .tb button:not(.fbk){padding:0 12px}}@media(max-width:360px){#house .top h2{font-size:20px}#house .tb{gap:4px}#house .tb button:not(.fbk){padding:0 8px;font-size:16px}#house .tb .fbk{width:46px}#intro #how h2{font-size:27px;padding:0 54px}}
 .pz{width:52px;min-height:48px;height:48px;padding:0;display:grid;place-items:center}
 #cap{position:fixed;left:0;right:0;z-index:6;display:flex;justify-content:center;padding:0 10px;pointer-events:none}#cap[hidden]{display:none}
 #cap span{background:#1a1026ed;color:#fff;border-radius:12px;padding:7px 14px;font-size:clamp(17px,1.08rem,25px);line-height:1.25;font-weight:600;text-align:center;max-width:560px;text-wrap:balance}

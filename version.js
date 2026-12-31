@@ -3,7 +3,7 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.11.0',
+  version: '1.11.1',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,11 @@ self.APP = {
   // These need the grown-ups question. Feedback doesn't, so children can use it too.
   grownUps: { actions: ['vote', 'share', 'sharelink', 'apps', 'install', 'grownset', 'bksave'], text: 'This part has voting, backups, sharing and links to our other apps.' },
   notes: [
+    { version: '1.11.1', date: 'December 31, 2026', main: 'Red buttons are easier to read, and damaged progress is repaired.', items: [
+      'Red buttons, such as Keep going, are a deeper red, so their words are easier to read.',
+      'On the smallest phones, headings no longer touch the buttons beside them.',
+      'If part of what’s saved is ever damaged, the game repairs that part and keeps the rest. Before, it could get stuck.'
+    ] },
     { version: '1.11.0', date: 'December 30, 2026', main: 'Your phone’s Back button works, and menus can be dark.', items: [
       'Your phone’s Back button pauses the game, or closes what’s open. From Pause, press it twice to leave.',
       'Menus can be System, Light or Dark, under Themes. System matches your phone, so menus may look darker than before. The house keeps its colors.',

@@ -42,12 +42,7 @@ A new screen that shows words from people, files or a service belongs in `inject
 
 ## Known and not fixed yet
 
-The tests name each of these.
-
-- **A damaged save can leave the game stuck.** If the save on the device can still be read, but a vacuum, hat, wall, rug or level is one the game doesn't know, a list is missing, or a count is a word or below zero, it stops, even after a reload. With a battery that is a word, or an unfinished room whose numbers are words, things are drawn wrong. The game never saves one like that by itself. A save that can't be read at all is handled: it is put aside, and the person is told. The device's own save needs to go through `take()` too, and `data.spec.js` has the examples.
-- **The red buttons, such as Keep going, have too little contrast:** 3.77, and the rule is 4.5. High contrast doesn't change them.
-- **On the smallest phones,** 320 by 568, Feedback touches the heading of How to play, and long headings such as "Treasures from the dust" touch the buttons beside them.
-- **Some things to tap are a little small.** Headings that open are 43 pixels tall, and the little picture in Feedback is 31 wide. Our rule is 44.
+Nothing that the tests know of. If you find something and don't fix it, write it here, and give its test a clear name.
 
 ## Which browser
 

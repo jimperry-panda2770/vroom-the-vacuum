@@ -36,7 +36,7 @@ All our apps share one web address and one storage area, so the beginning of eac
 
 ### Changing it is high risk
 
-What comes from a backup file or the old address's link goes through `take()`, which lets in only known parts and sensible numbers. What is already on the device doesn't go through it. A backup has no unfinished rooms. Before any change:
+What comes from a backup file or the old address's link goes through `take()`, which lets in only known parts and sensible numbers. `mend()` checks what is already on the device with the same rules each time the game opens. It repairs only the parts that make no sense, and never takes away something won. A backup has no unfinished rooms. Before any change:
 
 1. Add a test that opens progress saved by the published version, and see it fail.
 2. Teach the game the new part, beside `let save=` and in `take()` too. Keep reading the old one.
