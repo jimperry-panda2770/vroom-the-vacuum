@@ -7,6 +7,20 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.12.0] - 2026-12-31
+
+### Added
+- Two chores in `chores.js`: `dishes` (Load the dishwasher) and `plants` (Water the plants). Each wins a star, follows the three levels, and keeps its place.
+- `voice3.mp3`, with ten spoken lines, listed in `VO3`. It is a file of its own, so nobody downloads the other two again. `VOICE_NO` stays 1.
+- Tests for both chores, and a fingerprint for the new voice file. The fingerprint of the first two is the same as before.
+
+### Changed
+- The pictures under Chores are a little less tall, so ten fit on a phone.
+
+### Saved data
+- `jobs` in `vroom1` can hold `dishes` and `plants`, and `take()` lets them in. `vroom-wip` can hold an unfinished one of each. Nothing else changed.
+- Older versions leave out the two new counts. The stars won stay.
+
 ## [1.11.1] - 2026-12-31
 
 ### Fixed

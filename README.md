@@ -34,8 +34,9 @@ Every screen has a Feedback button, or a speech bubble where there's less room. 
 | `game.js` | The game, puzzles, saving, themes and backups |
 | `voice.mp3` | Every spoken line, in one recording. `VO` in `game.js` lists where each line starts and how long it is, so replace the two together |
 | `captions.js` | The words of every recorded line, for captions. A new recorded line needs its words here |
-| `chores.js` | The eight games under Chores: whole house, endless room, obstacle course, lawn, leaves, laundry, car and snow day |
-| `voice2.mp3` | Spoken lines added since 1.2.0, listed in `VO2` |
+| `chores.js` | The ten games under Chores: whole house, endless room, obstacle course, lawn, leaves, laundry, car, snow day, dishwasher and plants |
+| `voice2.mp3` | Spoken lines added from 1.2.0 to 1.11.1, listed in `VO2` |
+| `voice3.mp3` | Spoken lines added in 1.12.0, listed in `VO3` |
 | `menus.css`, `names.js` | The colors of the menus, and the names from the kit that the game uses |
 | `kit.js`, `kit.css`, `back.js`, `back.css` | The shared kit: help, feedback, updates, sharing, read aloud and the Back button. The same in every app that has it |
 | `version.js` | Version number, what's-new notes and web addresses |
