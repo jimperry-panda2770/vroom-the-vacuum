@@ -28,6 +28,11 @@ const take=o=>{const n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,map=(q,ok,
    for(const k of ['mix','abc','num','word','name','count','shape','miss','math','color','sup','animal','ev'])c[k]=n(o[k],0,99999,0);
    const s=n(o.skin,0,9,0);c.skin=!s||(s==8?c.help>=1:s==9?c.help>=5:c.done[s-1])?s:0;
    return c};
+// what the device already holds gets the same care, so a damaged part can't stop the game. Everything that makes sense stays exactly as it was: nothing won is ever locked again or cut off
+const mend=o=>{const c=take(o),whole=v=>Number.isInteger(v)&&v>=0,s={...o};
+  for(const k in c)if(k in o&&!(k=='skin'?whole(o.skin)&&o.skin<=9:k=='seen'||(k=='far'?Number.isFinite(o.far)&&o.far>=0:/^(stars|help|mix|abc|num|word|name|count|shape|miss|math|color|sup|animal|ev)$/.test(k)&&whole(o[k]))))s[k]=c[k];
+  s.bat=Number.isFinite(o.bat)?Math.min(1,Math.max(0,o.bat)):1;s.mute=!!o.mute;if('bag'in o&&!Array.isArray(o.bag))delete s.bag;return s};
+save=mend(save);
 let arrived=false;{const m=location.hash.match(/^#from=([\w-]+)$/);if(m){history.replaceState(null,'',location.pathname+location.search);
  try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));
   if(!save.stars&&!Object.keys(save.done).length&&!Object.keys(save.pzd).length){const c=take(o);Object.assign(save,c);keep();arrived=c.stars>0||Object.keys(c.done).length>0}}catch(e){}}}
@@ -220,7 +225,7 @@ const slots=prev=>{clearTimeout(slotT);$('seek').hidden=!seq.length;$('seek').cl
  else if(kind=='miss'){const q=qs[j];pic=q.w[1];cl=[...q.w[0]].map((k,i)=>i==q.i?[done?k:'?',done?'got':'now']:[k,'got'])}
  else if(kind=='math'){const q=qs[j];cl=[[q[0],'got'],['+','op'],[q[1],'got'],['=','op'],[done?q[0]+q[1]:'?',done?'got':'now']]}
  else cl=seq.map((k,i)=>[k,i<at?'got':i==at?'now':'']);
- $('seek').innerHTML=(pic?'<canvas width="100" height="88"></canvas>':'')+cl.map(k=>`<b class="${k[1]}">${k[2]==3?`<canvas data-a="${k[0]}" width="72" height="72"></canvas>`:k[2]==2?`<i style="background:${isCol(k[0])[1]}"></i>`:k[2]?`<canvas data-s="${k[0]}" width="64" height="64"></canvas>`:k[0]}</b>`).join('');
+ $('seek').innerHTML=(pic?'<canvas width="100" height="88"></canvas>':'')+cl.map(k=>`<b class="${k[1]}">${k[2]==3?`<canvas data-a="${esc(k[0])}" width="72" height="72"></canvas>`:k[2]==2?`<i style="background:${isCol(k[0])[1]}"></i>`:k[2]?`<canvas data-s="${esc(k[0])}" width="64" height="64"></canvas>`:esc(k[0])}</b>`).join('');
  $('seek').querySelectorAll('b canvas').forEach(k=>{const g=k.getContext('2d');if(k.dataset.a){g.translate(36,36);g.scale(1.6,1.6);animal(g,k.dataset.a);return}g.translate(32,32);g.scale(1.45,1.45);SHAPES[k.dataset.s][2](g)});
  $('seek').setAttribute('aria-label',seq.length?'Find: '+(at<seq.length?goal():'all done'):'');
  if(pic){const g=$('seek').querySelector('canvas').getContext('2d');g.translate(50,44);g.scale(1.55,1.55);pic(g)}
@@ -289,6 +294,9 @@ const BLOCKS={mix:'Mix',abc:'ABC',num:'123',word:'Words',name:'Names',miss:'Miss
 APP.context=()=>{const l=LEVELS[save.lvl],ch=[['clock','Beat the clock'],['dark','Vacuum in the dark'],['lanes','Pro rows']].filter(k=>save[k[0]]).map(k=>k[1]);return[`Screen: ${where()}`,`Last played: ${store.get('last')||'nothing yet'}`,`Level: ${l.n} (${l.age[0].toLowerCase()+l.age.slice(1)})`,`Challenges: ${ch.join(', ')||'none'}`,`Learning blocks: ${BLOCKS[save.find]}${save.find=='mix'&&kind?', now '+BLOCKS[kind]:''}`,`Sound ${save.mute?'off':'on'}, captions ${save.caps?'on':'off'}`].join('. ')};
 // puts a half-cleaned room back. Returns false if it doesn't fit, such as after a change to the furniture
 const revive=o=>{try{if(o.c.length!=cells.length||o.d.length!=dcells.length)return false;
+ // every place and count has to be a number. One that couldn't be kept comes back as nothing, and that is fine
+ if(![o.n,o.z,...o.t.map(t=>t.slice(0,2)),...o.y.map(t=>t.slice(0,2)),...o.b.map(b=>b.slice(1,5))].flat().every(v=>v===null||typeof v=='number'))return false;
+ if(o.seq.some(k=>String(k).length>16))return false; // what to find is a letter, a number or a short name
  const w=o.k=='word'||o.k=='miss'?WORDS:NAMES;kind=o.k;seq=o.seq;extra=o.extra;yay=o.yay;at=o.at;wd=o.wd?w.find(z=>z[0]==o.wd):null;if(o.wd&&!wd)return false;qs=o.k=='miss'?o.qs.map(q=>({w:WORDS.find(z=>z[0]==q[0]),i:q[1]})):o.qs;if(o.k=='miss'&&qs.some(q=>!q.w))return false;
  toks=o.t.map(t=>({x:t[0],y:t[1],ch:t[2],c:t[3],a:t[4],q:t[5],w:0}));toys=o.y.map(t=>({x:t[0],y:t[1],k:t[2],in:t[3],a:t[4],w:0}));zap={x:o.z[0],y:o.z[1],got:o.z[2]};
  bits=o.b.map(b=>({k:b[0],x:b[1],y:b[2],r:b[3],s:b[4],c:b[5],h:b[6],q:0}));got=o.bt-bits.length;before=off(2,2);draw(true);shot(before);for(let i=0;i<got;i++)bits.push({k:'bit',x:-99,y:-99,r:0,s:1,c:'#000',h:0,q:1});

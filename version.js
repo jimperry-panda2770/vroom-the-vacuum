@@ -3,13 +3,19 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.10.1',
+  version: '1.10.2',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.10.2', date: 'December 30, 2026', main: 'Red buttons are easier to read, and damaged progress is repaired.', items: [
+      'Red buttons, such as Keep going, are a deeper red, so their words are easier to read.',
+      'With large words, the buttons in Help and the theme names fit.',
+      'On the smallest phones, headings no longer touch the buttons beside them.',
+      'If part of what’s saved is ever damaged, the game repairs that part and keeps the rest. Before, it could get stuck.'
+    ] },
     { version: '1.10.1', date: 'December 30, 2026', main: 'Voting is now in the grown-ups part.', items: [
       'Tap Help, then For grown-ups, then Vote on ideas. Votes already sent are kept.',
       'Feedback is still open to everyone, on every screen.'

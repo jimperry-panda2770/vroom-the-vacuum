@@ -7,6 +7,20 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.10.2] - 2026-12-30
+
+### Fixed
+- Red buttons went from `#f0433a` to `#d42f26`. White words on them now have a contrast of 4.96. It was 3.77.
+- With large words, Walkthrough and Feedback in Help are one above the other, and themes are two in a row.
+- At 320 pixels wide, headings no longer touch the buttons beside them.
+- Headings that open are at least 44 pixels tall, and the little picture in Feedback is at least 44 wide.
+
+### Security
+- The words about what was played last, on the feedback screen, and the row of letters to find now go through `esc()`. Only something already on the device could change them, and code in them was already blocked.
+
+### Saved data
+- No change to what is stored. When the game opens, `mend()` checks the progress on the device with the same rules as a backup. A part that makes no sense gets its starting value. Everything else stays as it was, also parts this version doesn't know. An unfinished room whose numbers are words is started again.
+
 ## [1.10.1] - 2026-12-30
 
 ### Changed
