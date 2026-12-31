@@ -299,7 +299,7 @@ const revive=o=>{try{if(o.c.length!=cells.length||o.d.length!=dcells.length)retu
 const start=(i,o)=>{save.room=i;keep();if(o&&!(o.W>=400&&o.W<=1500&&o.H>=400&&o.H<=1500)){wip.drop('r'+i);o=null}room=ROOMS[i];V=LEVELS[save.lvl]||LEVELS[0];R=V.r;choose();
  const w=cv.clientWidth||400,h=cv.clientHeight||600;if(w<h*1.05){W=400;H=clamp(400*h/w,400,820)}else{H=470;W=clamp(470*w/h,470,1000)}
  W=Math.round(W*V.zoom);H=Math.round(H*V.zoom);if(o){W=o.W;H=o.H}
- items=room.items(W,H);if(save.lvl)items=[...items,...MORE[i](W,H).filter(o=>o.y>F+70&&o.y+o.h<H-110&&!items.some(q=>o.x<q.x+q.w+62&&o.x+o.w+62>q.x&&o.y<q.y+q.h+62&&o.y+o.h+62>q.y))];const furn=items;tr={x:W-47,y:H-60,w:46,h:58,d(){}};bk=room.n=='Stairs'?{x:80,y:H-50,w:60,h:50,d(){}}:{x:1,y:H-50,w:60,h:50,d(){}};items=[...items,tr,bk];[cx,cy]=room.cat(W,H);
+ items=room.items(W,H);const more=MORE[i];if(save.lvl&&typeof more==='function')items=[...items,...more(W,H).filter(o=>o.y>F+70&&o.y+o.h<H-110&&!items.some(q=>o.x<q.x+q.w+62&&o.x+o.w+62>q.x&&o.y<q.y+q.h+62&&o.y+o.h+62>q.y))];const furn=items;tr={x:W-47,y:H-60,w:46,h:58,d(){}};bk=room.n=='Stairs'?{x:80,y:H-50,w:60,h:50,d(){}}:{x:1,y:H-50,w:60,h:50,d(){}};items=[...items,tr,bk];[cx,cy]=room.cat(W,H);
  dfilm=off(W*1.5,H*1.5);dc=dfilm.getContext('2d',{willReadFrequently:true});dc.scale(1.5,1.5);furn.forEach(o=>o.d(dc,o));dc.globalCompositeOperation='source-in';dc.fillStyle='rgba(196,186,176,.74)';dc.fillRect(0,0,W,H);
  {const im=dc.getImageData(0,0,dfilm.width,dfilm.height).data;dcells=[];for(let y=5;y<H;y+=11)for(let x=5;x<W;x+=11)if(im[((y*1.5|0)*dfilm.width+(x*1.5|0))*4+3]>130&&!(Math.abs(x-cx)<22&&y>cy-14&&y<cy+4))dcells.push({x,y,on:1})}
  dc.globalCompositeOperation='source-atop';for(let k=0;k<260;k++){dc.fillStyle=pick(['#8d8278','#efe8df','#a99d92'])+'aa';const q=pick(dcells);dc.beginPath();dc.arc(q.x+rnd(-6,6),q.y+rnd(-6,6),rnd(1,3),0,TAU);dc.fill()}
@@ -498,7 +498,7 @@ const thumbs=()=>{
 const vacs=()=>{$('modes').innerHTML=[['mix','Mix'],['abc','ABC'],['num','123'],['word','Words'],['name','Names'],['miss','Missing letter'],['count','Counting'],['shape','Shapes'],['color','Colors'],['animal','Animals'],['sup','Surprise mix'],['math','Adding'],['off','None']].map(m=>`<button data-m="${m[0]}" aria-pressed="${save.find==m[0]}">${m[1]}</button>`).join('');
  $('skins').innerHTML=SKINS.map((s,i)=>{const ok=unlocked(i);return`<button data-s="${i}" aria-pressed="${save.skin==i}" ${ok?'':'disabled'}><canvas width="160" height="160"></canvas>${ok?s[0]:'Locked'}</button>`}).join('');
  $('skins').querySelectorAll('canvas').forEach((k,i)=>portrait(k,i));
- $('tre').innerHTML=TRE.map((n,i)=>`<div class="${save.tre[i]?'':'no'}"><canvas width="128" height="128"></canvas>${save.tre[i]?n[0].toUpperCase()+n.slice(1)+(save.tre[i]>1?' ×'+save.tre[i]:''):'Not found'}</div>`).join('');
+ $('tre').innerHTML=TRE.map((n,i)=>`<div class="${save.tre[i]?'':'no'}"><canvas width="128" height="128"></canvas>${save.tre[i]?n[0].toUpperCase()+n.slice(1)+(save.tre[i]>1?' ×'+Number(save.tre[i]):''):'Not found'}</div>`).join('');
  $('tre').querySelectorAll('canvas').forEach((k,i)=>{const g=k.getContext('2d');g.scale(2,2);tre(g,32,32,i)})};
 $('rooms').onclick=()=>{if(state=='play'||state=='trash')house()};
 $('back').onclick=()=>{$('house').hidden=true;unzoom()};

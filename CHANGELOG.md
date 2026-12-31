@@ -23,6 +23,7 @@ Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
 ### Security
 - The words about what was played last are protected on the feedback screen.
+- Treasure counts and the choice of extra furniture are checked once more where they are used. GitHub's scan asked for it. Links and backups were already checked.
 
 ### Saved data
 - `vroom-the-vacuum.look` has one more part, `mode`: `auto`, `light` or `dark`. Without it, the game uses System. Nothing else changed, and the older version can still read it.
