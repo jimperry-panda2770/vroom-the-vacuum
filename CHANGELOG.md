@@ -7,6 +7,20 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.13.0] - 2026-12-31
+
+### Added
+- Two chores in `chores.js`: `hands` (Wash your hands) and `pet` (Feed the cat). Each wins a star, follows the three levels, and keeps its place.
+- A Wash your hands button after the lawn, leaves, car, plants, dishes and feeding the cat.
+- `voice4.mp3`, with thirteen spoken lines, listed in `VO4`. `VOICE_NO` stays 1.
+
+### Changed
+- Chores are in four groups. The phone’s Back button goes from a group to the four groups.
+
+### Saved data
+- `jobs` in `vroom1` can hold `hands` and `pet`, and `take()` lets them in. `vroom-wip` can hold an unfinished one of each. Nothing else changed.
+- Older versions leave out the two new counts. The stars won stay.
+
 ## [1.12.0] - 2026-12-31
 
 ### Added

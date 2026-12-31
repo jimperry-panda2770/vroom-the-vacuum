@@ -165,4 +165,17 @@ self.CAPTIONS = {
   "racego": "Race the robot! Ready, set, go!",
   "rwin": "You cleaned more than the robot!",
   "rlose": "The robot cleaned a lot, and so did you! Great teamwork!",
+  "jhands": "Time to wash your hands! Turn on the water.",
+  "hsoap": "Now get some soap.",
+  "hscrub": "Scrub, scrub! Backs and between your fingers.",
+  "hback": "Now the backs of your hands.",
+  "hrinse": "Rinse off the bubbles.",
+  "hdry": "Now dry them on the towel.",
+  "dhands": "Clean hands! Great job!",
+  "hoffer": "That was messy! Let’s wash our hands.",
+  "jpet": "Time to feed the cat! Scoop the food.",
+  "pwater": "Now fill the water bowl.",
+  "peat": "Let’s wait while the cat eats.",
+  "pwrong": "That’s people food. Find the cat food.",
+  "dpet": "A full, happy cat!"
 };
