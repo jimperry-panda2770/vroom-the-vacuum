@@ -23,13 +23,14 @@ There is no build, so "production build" means: serve the real files in a folder
 | File | Covers |
 | --- | --- |
 | `game.spec.js` | Cleaning a room from the toys to the trash can, every kind of block, every room and level, puzzles, all eight chores on Easy and Hard, the shop, breaks, the walkthrough, settings, the grown-ups question, Help and sharing |
+| `standards.spec.js` | The Back button, System, Light and Dark, Feedback on every screen, the picture for feedback, and names that are used twice on the page |
 | `data.spec.js` | Saved progress and unfinished rooms, damage, backups, progress brought over by the old link, full storage |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
 | `injection.spec.js` | Harmful code in backups, links, saved words and messages. Also that the security policy blocks code that gets through |
 | `offline.spec.js` | Offline files, playing without a signal, the voices, whether it can be installed |
 | `update.spec.js` | Updates that wait, fail, or meet other apps' files |
-| `layout.spec.js` | Five screen sizes, the largest words, accessibility in each theme, button size |
+| `layout.spec.js` | Five screen sizes, the largest words, accessibility in each theme, light and dark, button size |
 
 `tests/unit/voices.test.js` checks the recorded voices.
 
@@ -60,6 +61,7 @@ Try these on a real phone after changing `sw.js`, the manifest or icons:
 - [ ] Publish a small update: the message shows, **Later** and **Update now** both work, and saved information is still there
 - [ ] Save a backup file, and bring it back on another phone
 - [ ] The recorded voice and the vacuum's hum, also without a signal
+- [ ] The Back button: in a room, on Pause, in a chore, in a puzzle and in a menu
 - [ ] Vacuuming, dusting and puzzle pieces with a child's finger. The vacuum should show above it
 - [ ] Vacuum in the dark, and Pro rows: only a person can tell whether they are fun
 - [ ] Read aloud, with TalkBack turned on as well

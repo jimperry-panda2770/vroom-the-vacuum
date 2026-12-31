@@ -7,19 +7,38 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
-## [1.10.2] - 2026-12-30
+## [1.11.1] - 2026-12-31
 
 ### Fixed
 - Red buttons went from `#f0433a` to `#d42f26`. White words on them now have a contrast of 4.96. It was 3.77.
-- With large words, Walkthrough and Feedback in Help are one above the other, and themes are two in a row.
 - At 320 pixels wide, headings no longer touch the buttons beside them.
-- Headings that open are at least 44 pixels tall, and the little picture in Feedback is at least 44 wide.
 
 ### Security
-- The words about what was played last, on the feedback screen, and the row of letters to find now go through `esc()`. Only something already on the device could change them, and code in them was already blocked.
+- The row of letters to find goes through `esc()`. Only something already on the device could change it, and code in it was already blocked.
 
 ### Saved data
-- No change to what is stored. When the game opens, `mend()` checks the progress on the device with the same rules as a backup. A part that makes no sense gets its starting value. Everything else stays as it was, also parts this version doesn't know. An unfinished room whose numbers are words is started again.
+- No change to what is stored. When the game opens, `mend()` checks the progress on the device with the same rules as a backup. A part that makes no sense gets its starting value. Everything else stays as it was, also parts this version doesn't know. An unfinished room whose numbers or letters make no sense is started again.
+
+## [1.11.0] - 2026-12-30
+
+### Added
+- The phone's Back button, with `back.js`. It pauses a room or chore, closes what is open, and goes back a tab in Rooms. Leaving takes a second press. In a puzzle with pieces in place, it asks first.
+- System, Light and Dark for the menus, the start screen, Rooms and the cards. The house keeps its theme.
+- Feedback from a menu such as Level can include a picture of that menu, and says which one it was.
+
+### Changed
+- The game uses the shared kit 2.2.1, without changes. `names.js` lists what it uses, and `menus.css` holds the colors of the menus. `olderKit` is gone. `snapshot.js` is the kit's newer one.
+- Read aloud uses only voices stored on the phone, and hides when there are none. The recorded voice is the same.
+
+### Fixed
+- Walkthrough and Feedback in Help, and the names of some themes, ran past their buttons with the largest words.
+
+### Security
+- The words about what was played last are protected on the feedback screen.
+- Treasure counts and the choice of extra furniture are checked once more where they are used. GitHub's scan asked for it. Links and backups were already checked.
+
+### Saved data
+- `vroom-the-vacuum.look` has one more part, `mode`: `auto`, `light` or `dark`. Without it, the game uses System. Nothing else changed, and the older version can still read it.
 
 ## [1.10.1] - 2026-12-30
 

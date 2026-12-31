@@ -9,7 +9,7 @@ test('an update waits, says what it brings, and installs after a yes. Everything
   await bar(page).getByRole('button', { name: 'OK' }).click(); await page.reload(); await page.locator('#p0').waitFor(); await expect(bar(page)).toBeEmpty();
 });
 
-test('Later leaves everything alone', async ({ page, site }) => { await site.open(page, HOME); await site.ready(page); site.publish(NEXT); await look(page); await bar(page).getByRole('button', { name: 'Later' }).click(); await expect(bar(page)).toBeEmpty(); expect(await version(page)).toBe(site.app.version); await page.evaluate(() => ACTIONS.news()); await expect(sheet(page)).toContainText('Ready to install'); });
+test('Later leaves everything alone', async ({ page, site }) => { await site.open(page, HOME); await site.ready(page); site.publish(NEXT); await look(page); await bar(page).getByRole('button', { name: 'Later' }).click(); await expect(bar(page)).toBeEmpty(); expect(await version(page)).toBe(site.app.version); await page.evaluate(() => Kit.ACTIONS.news()); await expect(sheet(page)).toContainText('Ready to install'); });
 
 test('after the app is fully closed the update may finish, and it says so', async ({ page, context, site }) => {
   await site.open(page, HOME); await site.ready(page); site.publish(NEXT); await look(page); await expect(bar(page)).toContainText('Update ready'); await page.close(); const again = await context.newPage(); await again.clock.install({ time: new Date('2027-01-06T08:00:00') });
