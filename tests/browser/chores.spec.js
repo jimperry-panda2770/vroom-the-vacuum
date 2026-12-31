@@ -1,7 +1,7 @@
 'use strict';
 // The chores in groups, washing hands, feeding the cat, and washing up after a messy chore.
 const { test, expect, WIP, saved, left, wait, play, watchChores, chore, openChore } = require('./site.js'), { data } = require('../samples.js');
-const hold = page => page.locator('#hold'), GROUPS = { fun: 3, out: 4, home: 2, care: 3 };
+const hold = page => page.locator('#hold'), GROUPS = { fun: 3, out: 4, home: 4, care: 3 };
 const chores = async (page, site, more = {}, extra) => { await watchChores(page); await site.open(page, data(more), extra); await play(page); await page.locator('#rooms').click(); await page.locator('#tabs [data-t=jobs]').click(); };
 // Where a place in a chore's drawing is on the screen.
 const at = async (page, [x, y]) => { const v = await page.evaluate(() => { const { W, H } = self.chores.test.v; return { W, H }; }), b = await page.locator('#jc').boundingBox(); return [b.x + x / v.W * b.width, b.y + y / v.H * b.height]; };
@@ -44,4 +44,28 @@ test('after a messy chore, washing up is offered, and can be taken or left', asy
 test('progress from 1.12.0 opens just as it was, with room for the two new chores', async ({ page, site }) => {
   const was = data({ jobs: { dishes: 2, plants: 1, laundry: 3 } }); await chores(page, site, { jobs: was.jobs }, { more: { [WIP]: JSON.stringify({ dishes: { ph: 'soap', cp: 2, n: 6, o: [['plate', 0], ['plate', 1], ['cup', 2], ['cup', 3], ['fork', 0], ['fork', 1]], m: [], l: 0 } }) } });
   expect((await saved(page)).jobs).toEqual(was.jobs); await openChore(page, 'dishes'); await expect(hold(page)).toContainText('Keep going?'); expect((await saved(page)).stars).toBe(was.stars);
+});
+test('on Easy, the bed is made with taps alone', async ({ page, site }) => {
+  await chores(page, site, { lvl: 0, jobs: {} }); await openChore(page, 'bed'); await wait(page, 300); const s = await spots(page);
+  for (let i = 0; i < 4; i++) await tap(page, s.wait); await wait(page, 2500); await expect(page.locator('#jend')).toContainText('You won a star!'); expect((await saved(page)).jobs).toEqual({ bed: 1 });
+});
+test('on Hard, a sock that doesn’t match only wiggles, and the right one makes a pair', async ({ page, site }) => {
+  await chores(page, site, { lvl: 2, jobs: {} }); await openChore(page, 'fold'); await wait(page, 300); const s = await spots(page), other = s.socks.findIndex(c => c !== s.socks[0]), same = s.socks.findIndex((c, i) => i && c === s.socks[0]);
+  const drag = async (a, b) => { await page.mouse.move(...await at(page, a)); await page.mouse.down(); await wait(page, 100); await page.mouse.move(...await at(page, b), { steps: 4 }); await wait(page, 400); await page.mouse.up(); await wait(page, 200); };
+  await drag(s.at[0], s.at[other]); expect((await spots(page)).got.filter(Boolean)).toHaveLength(0); await expect(page.locator('#jp')).toHaveText('6 pairs to go');
+  await drag(s.at[0], s.at[same]); await expect(page.locator('#jp')).toHaveText('5 pairs to go');
+});
+test('folding is offered after sorting the laundry, and can be taken or left', async ({ page, site }) => {
+  await chores(page, site, { lvl: 0, jobs: {} }); await openChore(page, 'laundry'); await chore(page); await wait(page, 2500); await expect(page.locator('#jh')).toHaveText('Fold the laundry'); await page.locator('#jh').click(); await expect(page.locator('#jt')).toHaveText('Fold the laundry'); await expect(page.locator('#jend')).toBeHidden();
+});
+for (const [k, o, words] of [['bed', { ph: 2, w: [0, 0, 0, 0] }, '2 of 4 steps are done.'], ['fold', { ph: 'fold', s: [0, 0, 1, 1, 2, 2], g: [1, 1, 1, 1, 1, 1], f: 1, st: 0, a: 0 }, 'The socks are matched.']]) test(`${k}: an unfinished one keeps its place`, async ({ page, site }) => {
+  await chores(page, site, { lvl: 0 }, { more: { [WIP]: JSON.stringify({ [k]: { ...o, l: 0 } }) } }); await openChore(page, k); await expect(hold(page)).toContainText(words); await hold(page).getByRole('button', { name: 'Keep going' }).click();
+  await page.locator('#jx').click(); await hold(page).getByRole('button', { name: 'Leave' }).click(); expect(await left(page, k)).toEqual({ ...o, l: 0 });
+});
+for (const [k, o] of [['bed', { ph: 9, w: [0, 0, 0, 0] }], ['bed', { ph: 1, w: [0] }], ['fold', { ph: 'away', s: [0, 0, 1, 1, 2, 2], g: [1, 1, 1, 1, 1, 1], f: 0, st: 0, a: 0 }], ['fold', { ph: 'socks', s: [0, 0, 0, 1, 2, 2], g: [0, 0, 0, 0, 0, 0], f: 0, st: 0, a: 0 }]]) test(`${k}: a damaged unfinished one (${JSON.stringify(o)}) is started over`, async ({ page, site }) => {
+  await chores(page, site, { lvl: 0 }, { more: { [WIP]: JSON.stringify({ [k]: { ...o, l: 0 } }) } }); await openChore(page, k); await wait(page, 200); await expect(hold(page)).toBeHidden(); await expect(page.locator('#jt')).toBeVisible();
+});
+test('progress from 1.13.0 opens just as it was, with room for the two new chores', async ({ page, site }) => {
+  const was = data({ jobs: { hands: 2, pet: 1, laundry: 3 } }); await chores(page, site, { jobs: was.jobs }, { more: { [WIP]: JSON.stringify({ pet: { ph: 'water', sc: 1, wt: 0, l: 0 } }) } });
+  expect((await saved(page)).jobs).toEqual(was.jobs); await openChore(page, 'pet'); await expect(hold(page)).toContainText('The food is in.'); expect((await saved(page)).stars).toBe(was.stars);
 });

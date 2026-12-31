@@ -177,5 +177,17 @@ self.CAPTIONS = {
   "pwater": "Now fill the water bowl.",
   "peat": "Let’s wait while the cat eats.",
   "pwrong": "That’s people food. Find the cat food.",
-  "dpet": "A full, happy cat!"
+  "dpet": "A full, happy cat!",
+  "jbed": "Let’s make the bed! Pull up the sheet.",
+  "bblanket": "Now pull up the blanket.",
+  "bsmooth": "Smooth out the wrinkles.",
+  "bfold": "Now fold the blanket down.",
+  "bpillow": "Put the pillow at the top.",
+  "bfriend": "Now tuck in a friend.",
+  "dbed": "What a cozy bed!",
+  "jfold": "The laundry is clean. Match the socks!",
+  "fshirt": "Now fold the shirts.",
+  "faway": "Put each one in its drawer.",
+  "dfold": "Great! All folded, and put away!",
+  "foffer": "Now let’s fold it!"
 };

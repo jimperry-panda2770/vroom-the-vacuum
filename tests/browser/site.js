@@ -79,7 +79,7 @@ const chore = (page, most = 12_000) => page.evaluate(limit => {
   stop(); job.draw = draw; job.over = over; return { finished: t.v.ended, frames: i, progress: Math.round(job.progress() * 100) };
 }, most);
 // Chores are in groups. From Rooms, Chores, this opens a chore’s group if needed, then the chore.
-const GROUP = { house: 'fun', endless: 'fun', ride: 'fun', mow: 'out', rake: 'out', car: 'out', snow: 'out', laundry: 'home', plants: 'home', dishes: 'care', hands: 'care', pet: 'care' };
+const GROUP = { house: 'fun', endless: 'fun', ride: 'fun', mow: 'out', rake: 'out', car: 'out', snow: 'out', laundry: 'home', plants: 'home', dishes: 'care', hands: 'care', pet: 'care', bed: 'home', fold: 'home' };
 const openChore = async (page, k) => { const tile = page.locator(`#jl [data-j=${k}]`); if (!await tile.isVisible()) { if (await page.locator('#jup').isVisible()) await page.locator('#jup').click(); await page.locator(`#jl [data-g=${GROUP[k]}]`).click(); } await tile.click(); };
 // Goes from Help to the grown-ups part, and answers its question.
 const grown = async (page, name) => {
