@@ -23,13 +23,14 @@ There is no build, so "production build" means: serve the real files in a folder
 | File | Covers |
 | --- | --- |
 | `game.spec.js` | Cleaning a room from the toys to the trash can, every kind of block, every room and level, puzzles, all eight chores on Easy and Hard, the shop, breaks, the walkthrough, settings, the grown-ups question, Help and sharing |
+| `standards.spec.js` | The Back button, System, Light and Dark, Feedback on every screen, the picture for feedback, and names that are used twice on the page |
 | `data.spec.js` | Saved progress and unfinished rooms, damage, backups, progress brought over by the old link, full storage |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
 | `injection.spec.js` | Harmful code in backups, links, saved words and messages. Also that the security policy blocks code that gets through |
 | `offline.spec.js` | Offline files, playing without a signal, the voices, whether it can be installed |
 | `update.spec.js` | Updates that wait, fail, or meet other apps' files |
-| `layout.spec.js` | Five screen sizes, the largest words, accessibility in each theme, button size |
+| `layout.spec.js` | Five screen sizes, the largest words, accessibility in each theme, light and dark, button size |
 
 `tests/unit/voices.test.js` checks the recorded voices.
 
@@ -44,11 +45,9 @@ A new screen that shows words from people, files or a service belongs in `inject
 The tests name each of these.
 
 - **A damaged save can leave the game stuck.** If the save on the device can still be read, but a vacuum, hat, wall, rug or level is one the game doesn't know, a list is missing, or a count is a word or below zero, it stops, even after a reload. With a battery that is a word, or an unfinished room whose numbers are words, things are drawn wrong. The game never saves one like that by itself. A save that can't be read at all is handled: it is put aside, and the person is told. The device's own save needs to go through `take()` too, and `data.spec.js` has the examples.
-- **The words about what was played last aren't protected on the feedback screen.** `kit.js` needs `esc()` around them. Only something already on the device could change them, no file or link can, and code in them is blocked.
 - **The red buttons, such as Keep going, have too little contrast:** 3.77, and the rule is 4.5. High contrast doesn't change them.
-- **With large words,** Walkthrough and Feedback run past their buttons in Help, by up to 45 pixels on the smallest phone. Some theme names run past their tiles.
 - **On the smallest phones,** 320 by 568, Feedback touches the heading of How to play, and long headings such as "Treasures from the dust" touch the buttons beside them.
-- **Some things to tap are a little small.** Headings that open are 37 pixels tall in Help and 43 elsewhere, and the little picture in Feedback is 31 wide. Our rule is 44.
+- **Some things to tap are a little small.** Headings that open are 43 pixels tall, and the little picture in Feedback is 31 wide. Our rule is 44.
 
 ## Which browser
 
@@ -67,6 +66,7 @@ Try these on a real phone after changing `sw.js`, the manifest or icons:
 - [ ] Publish a small update: the message shows, **Later** and **Update now** both work, and saved information is still there
 - [ ] Save a backup file, and bring it back on another phone
 - [ ] The recorded voice and the vacuum's hum, also without a signal
+- [ ] The Back button: in a room, on Pause, in a chore, in a puzzle and in a menu
 - [ ] Vacuuming, dusting and puzzle pieces with a child's finger. The vacuum should show above it
 - [ ] Vacuum in the dark, and Pro rows: only a person can tell whether they are fun
 - [ ] Read aloud, with TalkBack turned on as well

@@ -11,7 +11,7 @@ Everything is on this device. There are no accounts. **Only a backup file surviv
 | `vroom1` | Stars, rooms done, treasures, puzzles, what was bought, best times and most settings |
 | `vroom-wip` | Unfinished rooms and chores |
 | `vroom1.damaged`, `vroom-wip.damaged` | Copies of a save that couldn't be read, so it isn't lost |
-| `vroom-the-vacuum.look` | The theme, the text size and high contrast |
+| `vroom-the-vacuum.look` | The theme, light or dark (`mode`: `auto`, `light` or `dark`), the text size and high contrast |
 | `vroom-the-vacuum.last` | What was played last, in words, for feedback |
 | `vroom-the-vacuum.version` | The version last opened, to say "Updated to version X" once |
 | `vroom-the-vacuum.stars`, `.phone`, `.outbox` | The last rating, a random number for this device, and feedback waiting to be sent |
@@ -44,7 +44,7 @@ What comes from a backup file or the old address's link goes through `take()`, w
 
 ## The voice
 
-Every spoken line is in `voice.mp3` or `voice2.mp3`. `VO` and `VO2` in `game.js` say where each begins and how long it is. `tests/unit/voices.test.js` checks that they match `captions.js` and the chores. Read aloud, in Help, uses the phone's own voice instead.
+Every spoken line is in `voice.mp3` or `voice2.mp3`. `VO` and `VO2` in `game.js` say where each begins and how long it is. `tests/unit/voices.test.js` checks that they match `captions.js` and the chores. Read aloud, in the menus, uses the phone's own voice instead, and only one that is stored on the phone.
 
 ## What leaves the device
 
@@ -61,10 +61,17 @@ The box for what was played starts ticked, and shows its words. The box for the 
 
 Any change to a file people download needs a higher version. Otherwise it never reaches their devices.
 
+## The Back button
+
+`depth()` and `goBack()` in `game.js` say where Back goes. The start screen, Pause and a finished room are the first screens, and leaving from them takes a second press. A room, a chore, a puzzle, a break and Rooms are one step deeper. A new screen has to be added to both, and to the list that `deeper` watches. Pop-ups from the kit close by themselves.
+
+## The picture for feedback
+
+The game never shows a name or anything people type, so `pictures: 'open'` in `version.js` shows everything. If that ever changes, take the setting out. `APP.picture` chooses the screen: from Pause it is the room or chore as it was, from Help and the Grown-ups tab the last game, and from anywhere else what is on the screen.
+
 ## How it differs from the template
 
-- **It still has its older `kit.js` and `kit.css`.** `olderKit` in `scripts/app-facts.js` says so, and `npm run check:kit` allows it. `working.js`, `saves.js`, `vote.js` and their styles are already the shared ones, and are compared.
+- It uses the shared kit, without changes. `names.js` lists the names the game uses from it, and `menus.css` gives it the game's colors.
 - Its own saving code, in `game.js`.
 - Most looks are inside `index.html`, so the security policy allows inline styles. It never allows inline code.
-- `snapshot.js` makes the picture for feedback. It is the shared one.
 - `qr.svg` has to be made again if the game's address ever changes.

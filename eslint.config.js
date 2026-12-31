@@ -23,25 +23,24 @@ const rules = {
 module.exports = [
   { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-  { files: ['*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP') } }, rules: { ...rules, 'no-console': 'error' } },
+  { files: ['*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP Kit') } }, rules: { ...rules, 'no-console': 'error' } },
   // The shared files are written as "const Working = …", so the app can use the name.
   { files: ['*.js'], ignores: ['working.js'], languageOptions: { globals: names('Working') } },
-  { files: ['*.js'], ignores: ['saves.js', 'vote.js'], languageOptions: { globals: names('Saves Vote') } },
-  { files: ['working.js', 'saves.js', 'vote.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(Working|Saves|Vote)$' }] } },
+  { files: ['*.js'], ignores: ['saves.js', 'back.js', 'vote.js', 'snapshot.js'], languageOptions: { globals: names('Saves Back Vote Snapshot') } },
+  { files: ['working.js', 'saves.js', 'back.js', 'vote.js', 'snapshot.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^(Working|Saves|Back|Vote|Snapshot)$' }] } },
   { files: ['version.js', 'sw.js'], rules: { strict: 'off' } },
   { files: ['sw.js'], languageOptions: { globals: names('importScripts') } },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
   // Browser tests hand some code to the page, so they use page names too.
-  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP ACTIONS ICONS Working Saves Vote PointerEvent') } } },
-  // The game and its older kit were written in a tighter style before these checks, and share their names with each other.
-  // Four names in game.js are left over and do nothing: first, z, total and vkey. They can go the next time game.js changes.
-  // The rules that find real mistakes and unsafe code still apply. Only style is relaxed, because tidying it would send everyone an update for nothing.
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('APP Kit Working Saves Back Vote Snapshot PointerEvent') } } },
+  // The game was written in a tighter style before these checks. The rules that find real mistakes and unsafe code
+  // still apply. Only style is relaxed, because tidying it would send everyone an update for nothing.
+  // Four names in game.js are left over and do nothing: first, z, total and vkey. They can go the next time that part changes.
   // Its older style compares with == in places. That finds no mistakes here, because both sides are always the same kind.
-  { files: ['game.js', 'chores.js', 'kit.js', 'vote.js'], languageOptions: { globals: names('CAPTIONS Chores Snapshot visualViewport ResizeObserver devicePixelRatio SpeechSynthesisUtterance speak $ ACTIONS ICONS open close esc icon store sheet newId toast say help hush row seg looks tick speech readFile saveFile shareText backupHtml startUpdates TEXTS kitOpen kitToast kitHelp banner AudioContext webkitAudioContext atob') } },
-  { files: ['game.js', 'chores.js', 'captions.js', 'snapshot.js', 'kit.js'], rules: { eqeqeq: 'off', 'no-empty': 'off', 'prefer-const': 'off', 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(first|z|total|vkey)$', ignoreRestSiblings: true }], strict: 'off', 'no-redeclare': ['error', { builtinGlobals: false }], 'no-self-assign': 'error' } },
-  // game.js uses most of what kit.js makes, so an unused name there isn't a mistake.
-  { files: ['kit.js', 'chores.js', 'captions.js', 'snapshot.js'], rules: { 'no-unused-vars': 'off' } },
+  { files: ['game.js', 'chores.js'], languageOptions: { globals: names('CAPTIONS Chores visualViewport ResizeObserver devicePixelRatio ACTIONS close row seg looks tick store icon backupHtml readFile saveFile TEXTS MODES kitOpen kitToast kitHelp AudioContext webkitAudioContext atob') } },
+  { files: ['game.js', 'chores.js', 'captions.js'], rules: { eqeqeq: 'off', 'no-empty': 'off', 'prefer-const': 'off', 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(first|z|total|vkey)$', ignoreRestSiblings: true }], strict: 'off', 'no-redeclare': ['error', { builtinGlobals: false }], 'no-self-assign': 'error' } },
+  { files: ['names.js', 'chores.js', 'captions.js'], rules: { 'no-unused-vars': 'off' } },
   // These tests use harmful addresses on purpose, to prove that they do nothing.
   { files: ['tests/browser/injection.spec.js'], rules: { 'no-script-url': 'off' } }
 ];

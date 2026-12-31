@@ -36,7 +36,8 @@ Every screen has a Feedback button, or a speech bubble where there's less room. 
 | `captions.js` | The words of every recorded line, for captions. A new recorded line needs its words here |
 | `chores.js` | The eight games under Chores: whole house, endless room, obstacle course, lawn, leaves, laundry, car and snow day |
 | `voice2.mp3` | Spoken lines added since 1.2.0, listed in `VO2` |
-| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `menus.css`, `names.js` | The colors of the menus, and the names from the kit that the game uses |
+| `kit.js`, `kit.css`, `back.js`, `back.css` | The shared kit: help, feedback, updates, sharing, read aloud and the Back button. The same in every app that has it |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |

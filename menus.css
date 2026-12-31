@@ -1,0 +1,32 @@
+/* The colors of the menus, Feedback, the start screen, Rooms and the cards. They follow System, Light or Dark. The house itself keeps its theme. */
+:root {
+  color-scheme: light dark;
+  --kit-bg: light-dark(#fff, #241832); --kit-ink: light-dark(#2b1d3a, #f6efff); --kit-soft: light-dark(#5d4c70, #cdbfe0); --kit-line: light-dark(#d9d0e4, #4a3a5e); --kit-edge: light-dark(#85749a, #a08fb8);
+  --kit-main: light-dark(#6b3fa0, #ffd23f); --kit-on: light-dark(#fff, #2b1d3a); --kit-pick: var(--kit-main); --kit-onpick: var(--kit-on); --kit-focus: var(--kit-ink);
+  --kit-font: 500 1.06rem/1.4 Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif; --kit-update: fixed;
+  /* Only for the game's own screens: a card and its words, a button and its words, and the backgrounds of Rooms and the start */
+  --card: light-dark(#ffd23f, #33244a); --cardink: light-dark(#2b1d3a, #fff); --btn: light-dark(#fff, #44325c); --btnink: light-dark(#2b1d3a, #fff);
+  --menubg: light-dark(var(--menu), color-mix(in srgb, var(--menu) 38%, #0b0614)); --startbg: light-dark(var(--start), color-mix(in srgb, var(--start) 38%, #0b0614));
+}
+:root[data-mode=light] { color-scheme: light; }
+:root[data-mode=dark] { color-scheme: dark; }
+:root[data-contrast=high] { --kit-bg: light-dark(#fff, #000); --kit-ink: light-dark(#000, #fff); --kit-soft: var(--kit-ink); --kit-line: var(--kit-ink); --kit-edge: var(--kit-ink); --kit-main: light-dark(#000, #ffe100); --kit-on: light-dark(#fff, #000); --card: light-dark(#fff, #000); --cardink: var(--kit-ink); --btn: light-dark(#fff, #000); --btnink: var(--kit-ink); }
+[data-contrast=high] .card { outline: 3px solid var(--cardink); }
+[data-contrast=high] :is(#intro, #house) button { outline: 2px solid #fff; outline-offset: -2px; }
+[data-contrast=high] #hb button { outline: 2px solid var(--cardink); outline-offset: -2px; }
+/* The picture on each theme's tile */
+#ksheet .looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:is(html[data-text=xl], html[data-text=xxl]) #ksheet .looks { grid-template-columns: 1fr 1fr; }
+#ksheet .looks i { width: 100%; height: 3rem; border: 1px solid var(--kit-edge); }
+#ksheet .seg:has([name=mode]) { grid-template-columns: repeat(auto-fit, minmax(5.2em, 1fr)); }
+/* The largest words need a smaller title beside the buttons */
+#ksheet h2 { font-size: min(1.35em, 6.4vw); }
+/* Three buttons at the top of Help */
+#ksheet #hl .two { grid-template-columns: repeat(auto-fit, minmax(7.4em, 1fr)); margin-bottom: .4rem; }
+#ksheet #hl .two button { padding: .3rem .4rem; font-size: 1em; }
+#ksheet .looks .sw-teal i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #2a9d9a 34%, #f08a24 0 67%, #34509c 0); }
+#ksheet .looks .sw-garden i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #2f7d46 34%, #567a23 0 67%, #2b7a68 0); }
+#ksheet .looks .sw-beach i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #1c7ea6 34%, #0f7f86 0 67%, #a8582a 0); }
+#ksheet .looks .sw-night i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #27306e 34%, #3b2a72 0 67%, #1d3b66 0); }
+#ksheet .looks .sw-snow i { background: linear-gradient(#0000 62%, #fff 62% 68%, #e2a867 68%), linear-gradient(90deg, #3f7196 34%, #4a6a9c 0 67%, #4d7488 0); }
+#ksheet .looks .sw-fantastic i { background: linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0); }
