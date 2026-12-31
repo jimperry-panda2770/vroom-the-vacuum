@@ -1,7 +1,7 @@
 // Keeps the game working without a signal, and holds an update back until the player says yes.
 importScripts('version.js');
 const PREFIX = APP.id + '-', CACHE = PREFIX + APP.version;
-const FILES = ['./', 'index.html', 'kit.css', 'version.js', 'working.js', 'saves.js', 'snapshot.js', 'working.css', 'vote.js', 'vote.css', 'kit.js', 'captions.js', 'chores.js', 'game.js', 'qr.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+const FILES = ['./', 'index.html', 'kit.css', 'version.js', 'working.js', 'saves.js', 'back.js', 'back.css', 'snapshot.js', 'names.js', 'menus.css', 'working.css', 'vote.js', 'vote.css', 'kit.js', 'captions.js', 'chores.js', 'game.js', 'qr.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png', 'fredoka-500.woff2', 'fredoka-600.woff2', 'fredoka-700.woff2'];
 
 // The recorded voices are large and rarely change, so they're kept apart and stay through updates.

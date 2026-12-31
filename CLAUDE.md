@@ -41,7 +41,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 4. Scripts come from the app itself. No inline code or `eval`. The policy allows inline styles because the game's looks are in `index.html`. Don't add anything else.
 5. Don't add packages or frameworks without a clear need and Jim's approval. Nothing in `node_modules` may reach the people using the app.
 6. Test information is always made up. Never use a real child's name.
-7. Feedback includes what was played last, the level and the settings, and shows them first. A box takes them out. A picture of the screen is sent only when its box is ticked, and the box starts empty. The game never asks for a name.
+7. Feedback includes what was played last, the level and the settings, and shows them first. A box takes them out. A picture of the screen is sent only when its box is ticked, and the box starts empty. The game never asks for a name, so the picture shows everything (`pictures: 'open'`). If that ever changes, take the setting out.
 
 ## Versions
 - `version.js` is the source of the version and what people read. `CHANGELOG.md` is for developers. Both change together, or the checks fail.
@@ -57,6 +57,8 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Dirt always shows: themes change walls and menus, never floors.
 - A walkthrough, also in Help. Help has the version at the top and a search box.
 - **Feedback is open to everyone, on every screen.** During play it is on the pause screen. Sharing, voting, backups and links go behind the grown-ups question.
+- The phone's Back button pauses, closes what's open, asks before a started puzzle is lost, and needs a second press to leave from Pause or the start screen.
+- Menus and cards follow System, Light or Dark. The house keeps its theme.
 - "Update ready: X to Y" with Update now, What's new and Later. In the middle of cleaning, a dot on Rooms waits instead. Nothing installs without a yes while the game is open.
 - **Vote on ideas**, in the grown-ups part.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.
@@ -67,9 +69,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - The room and its buttons fit without scrolling.
 
 ## The shared parts
-**`kit.js` and `kit.css` are this game's own older kit.** It hasn't moved to PWA-Template's shared kit yet. That move is separate work with its own approval. Until then `olderKit` in `scripts/app-facts.js` says so. Take it out in the pull request that moves the game. Don't copy parts of the new kit in one at a time.
-
-**Never edit `working.js`, `working.css`, `saves.js`, `snapshot.js`, `vote.js` or `vote.css` inside the game.** They are the same in every app. `npm run check:kit` fails when a copy was changed.
+**Never edit a kit file inside the game,** not even one line: `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `vote.js`, `vote.css` and `snapshot.js`. Put the difference in `APP` settings in `version.js`, or in the game's own files. If nothing fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.
 
 ## Pull requests
 Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, files, tests really run, saved information, security, limits, publishing and what to try by hand.
@@ -82,8 +82,9 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | `chores.js` | The eight games under Chores. `test` at its end is only for the tests |
 | `captions.js` | The words of every recorded line |
 | `voice.mp3`, `voice2.mp3` | The recorded voice. `VO` and `VO2` in `game.js` say where each line is |
-| `kit.js`, `kit.css` | The older kit: help, feedback, updates, sharing, read aloud, the grown-ups question |
-| `working.js`, `working.css`, `saves.js`, `snapshot.js`, `vote.js`, `vote.css` | Shared with our other apps |
+| `menus.css` | The colors of the menus, the start screen, Rooms and the cards |
+| `names.js` | The names from the shared kit that the game uses |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `snapshot.js`, `vote.js`, `vote.css` | The shared kit, the same in every app. **Never edit it here** |
 | `version.js`, `CHANGELOG.md` | Version and notes |
 | `sw.js` | Offline use and updates. Change it only with great care |
 | `scripts/app-facts.js` | What is different here from the template, and why |

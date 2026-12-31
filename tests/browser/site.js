@@ -54,7 +54,7 @@ const test = base.test.extend({
 
 const raw = (page, key) => page.evaluate(k => localStorage.getItem(k), key), saved = async (page, key = KEY) => JSON.parse(await raw(page, key));
 const everything = page => page.evaluate(() => ({ ...localStorage }));
-const sheet = page => page.locator('dialog#sheet'), toast = page => page.locator('#ktoast'), hint = page => page.locator('#hint'), wait = (page, ms) => page.clock.runFor(ms);
+const sheet = page => page.locator('dialog#ksheet'), feed = page => page.locator('dialog#kfeed'), toast = page => page.locator('#ktoast'), hint = page => page.locator('#hint'), wait = (page, ms) => page.clock.runFor(ms);
 // Starts cleaning from the start screen, without sound.
 const play = async page => { await page.locator('#p0').click(); if (await page.locator('#how').isVisible()) await page.locator('#hg').click(); await expect(page.locator('#intro')).toBeHidden(); };
 // What the game keeps about an unfinished room. It is written when someone pauses.
@@ -88,4 +88,4 @@ const grown = async (page, name) => {
 // Answers from outside services, made up here. Nothing in a test reaches the real ones.
 const answer = async (page, address, reply) => { const got = []; await page.context().route(`${address}**`, route => { got.push({ url: route.request().url(), body: route.request().postData() }); const r = reply(got.length); return r === 'offline' ? route.abort() : route.fulfill({ json: r, headers: { 'Access-Control-Allow-Origin': '*' } }); }); return got; };
 
-module.exports = { test, expect, APP, ROOT, FOLDER, KEY, WIP, raw, saved, everything, left, sheet, toast, hint, wait, play, spot, drag, percent, watchChores, chore, grown, answer };
+module.exports = { test, expect, APP, ROOT, FOLDER, KEY, WIP, raw, saved, everything, left, sheet, feed, toast, hint, wait, play, spot, drag, percent, watchChores, chore, grown, answer };

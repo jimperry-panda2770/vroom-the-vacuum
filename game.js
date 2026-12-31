@@ -1,6 +1,6 @@
 'use strict';
 {
-const $=i=>document.getElementById(i),KS=$('sheet'),cv=$('game'),c=cv.getContext('2d'),TAU=Math.PI*2;
+const $=i=>document.getElementById(i),KS=Kit.sheet,popup=()=>!!document.querySelector('dialog[open]'),cv=$('game'),c=cv.getContext('2d'),TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const F=92;let R=35; // floor line, brush radius (the level sets it)
@@ -28,7 +28,7 @@ const take=o=>{const n=(v,a,b,z)=>Number.isInteger(v)&&v>=a&&v<=b?v:z,map=(q,ok,
    for(const k of ['mix','abc','num','word','name','count','shape','miss','math','color','sup','animal','ev'])c[k]=n(o[k],0,99999,0);
    const s=n(o.skin,0,9,0);c.skin=!s||(s==8?c.help>=1:s==9?c.help>=5:c.done[s-1])?s:0;
    return c};
-let arrived=false;{const m=location.hash.match(/^#from=([\w-]+)$/);if(m){history.replaceState(null,'',location.pathname+location.search);
+let arrived=false;{const m=location.hash.match(/^#from=([\w-]+)$/);if(m){history.replaceState(history.state,'',location.pathname+location.search);
  try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));
   if(!save.stars&&!Object.keys(save.done).length&&!Object.keys(save.pzd).length){const c=take(o);Object.assign(save,c);keep();arrived=c.stars>0||Object.keys(c.done).length>0}}catch(e){}}}
 
@@ -131,7 +131,7 @@ const RUGS=[['Room rug',0],['Rainbow',2,(g,x,y,a,b)=>['#f0433a','#ff9f1c','#ffd2
 const heart=(g,x,y,z,k)=>{g.save();g.translate(x,y);g.scale(z,z);g.fillStyle=k;g.beginPath();g.moveTo(0,24);g.bezierCurveTo(-44,-4,-24,-34,0,-14);g.bezierCurveTo(24,-34,44,-4,0,24);g.fill();g.restore()};
 // house themes: wall colors shared out among the rooms, and a pattern for the wall. Floors never change, so dirt always shows
 const LOOKS={teal:'Teal',garden:'Garden',beach:'Beach',night:'Night',snow:'Snow',fantastic:'Fantastic'};
-const cleanLook=o=>({look:LOOKS[o?.look]?o.look:'teal',text:TEXTS[o?.text]?o.text:'normal',contrast:o?.contrast===true});
+const known=(set,k,z)=>typeof k==='string'&&Object.hasOwn(set,k)?k:z,cleanLook=o=>({look:known(LOOKS,o?.look,'teal'),text:known(TEXTS,o?.text,'normal'),mode:known(MODES,o?.mode,'auto'),contrast:o?.contrast===true});
 let L=cleanLook(store.get('look'));
 const HOMES={garden:['#2f7d46','#567a23','#2b7a68'],beach:['#1c7ea6','#0f7f86','#a8582a'],night:['#27306e','#3b2a72','#1d3b66'],snow:['#3f7196','#4a6a9c','#4d7488'],fantastic:['#750787','#b0306a','#3b4ec2']};
 const flower=(g,x,y,k,z)=>{for(let a=0;a<5;a++)dot(g,x+Math.cos(a*1.257)*6*z,y+Math.sin(a*1.257)*6*z,5*z,k);dot(g,x,y,4*z,'#ffd23f')};
@@ -281,10 +281,11 @@ const saveRoom=active=>{if((state=='play'||state=='trash')&&roomTouched()){wip.s
 // the last thing played and the settings in use. They go with feedback, and the form shows them first
 const played=t=>store.set('last',t);
 // a picture of the game for feedback, taken when someone pauses or leaves. It stays in memory, and is sent only if they tick the box
-const EXTRA='#gate,#update,#cap,#ktoast,#toast,.sr',look=()=>Snapshot.take('#house,#hold,#intro,'+EXTRA);
+const EXTRA='#gate,#update,#cap,#ktoast,#kfeed,#leave,#backnote,.working,.sr',look=()=>Snapshot.take('#house,#hold,#intro,'+EXTRA);
 // the screen they're on, in words
-const where=()=>{const up=k=>!$(k).hidden;if(up('intro'))return up('how')?'How to play':'Start';if(up('house'))return'Rooms, '+$('ht').textContent;if(up('puz'))return $('pt').textContent+(pz&&pz.done?' (finished)':'');if(up('rest'))return'Break time';if(up('win'))return room.n+' (finished)';const w=up('job')?$('jt').textContent+(up('jend')?' (finished)':''):room.n;return w+(up('hold')?', '+$('hd').textContent.replace('?','').toLowerCase():'')};
-APP.picture=()=>Snapshot.data();
+const where=()=>{const up=k=>!$(k).hidden,menu=document.querySelector('#ksheet[open] #sheet-title');if(menu)return menu.textContent;if(up('intro'))return up('how')?'How to play':'Start';if(up('house'))return'Rooms, '+$('ht').textContent;if(up('puz'))return $('pt').textContent+(pz&&pz.done?' (finished)':'');if(up('rest'))return'Break time';if(up('win'))return room.n+' (finished)';const w=up('job')?$('jt').textContent+(up('jend')?' (finished)':''):room.n;return w+(up('hold')?', '+$('hd').textContent.replace('?','').toLowerCase():'')};
+// The picture is of the screen Feedback was tapped on. From Help or the Grown-ups tab, it's the last game they paused or left, if there is one
+APP.picture=b=>{const help=KS.open&&KS.querySelector('#hs'),tabbed=!KS.open&&b?.closest?.('#t-grown');if(!$('hold').hidden&&!KS.open)look();else if(!(help||tabbed)||!Snapshot.has())Snapshot.take(EXTRA);return Snapshot.data()};
 const BLOCKS={mix:'Mix',abc:'ABC',num:'123',word:'Words',name:'Names',miss:'Missing letter',count:'Counting',shape:'Shapes',color:'Colors',animal:'Animals',sup:'Surprise mix',math:'Adding',off:'None'};
 APP.context=()=>{const l=LEVELS[save.lvl],ch=[['clock','Beat the clock'],['dark','Vacuum in the dark'],['lanes','Pro rows']].filter(k=>save[k[0]]).map(k=>k[1]);return[`Screen: ${where()}`,`Last played: ${store.get('last')||'nothing yet'}`,`Level: ${l.n} (${l.age[0].toLowerCase()+l.age.slice(1)})`,`Challenges: ${ch.join(', ')||'none'}`,`Learning blocks: ${BLOCKS[save.find]}${save.find=='mix'&&kind?', now '+BLOCKS[kind]:''}`,`Sound ${save.mute?'off':'on'}, captions ${save.caps?'on':'off'}`].join('. ')};
 // puts a half-cleaned room back. Returns false if it doesn't fit, such as after a change to the furniture
@@ -349,7 +350,7 @@ cv.addEventListener('pointerdown',e=>{audio();if(state!='play'&&state!='trash'||
 cv.addEventListener('pointermove',e=>{if(down&&e.pointerId===pid)aim(e)});
 const up=e=>{if(e.pointerId===pid){if(grab){if(nearBk(38))stow();else if(V.tap&&!moved){const t=grab;grab=null;t.fly=.001;t.fx=t.x;t.fy=t.y}else{if(!moved){sel=grab;say('Now tap the basket!')}grab=null}}down=false;tgt=null}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
-document.addEventListener('touchmove',e=>{if($('house').hidden&&$('intro').hidden&&!KS.open)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if($('house').hidden&&$('intro').hidden&&!popup())e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- each frame ---------- */
@@ -443,9 +444,9 @@ const draw=still=>{clockText();c.setTransform(1,0,0,1,0,0);c.fillStyle=wallOf(ro
  c.restore()};
 // On a menu or while paused, nothing here moves, so it looks only a few times a second. A tap or key wakes it right away
 let last=0,dozing=0;const stir=()=>{if(dozing){clearTimeout(dozing);dozing=0;requestAnimationFrame(loop)}};
-const resting=()=>!$('hold').hidden||KS.open||($('job').hidden&&$('puz').hidden&&$('rest').hidden&&!($('house').hidden&&$('win').hidden&&$('intro').hidden));
+const resting=()=>!$('hold').hidden||popup()||($('job').hidden&&$('puz').hidden&&$('rest').hidden&&!($('house').hidden&&$('win').hidden&&$('intro').hidden));
 for(const n of ['click','pointerup','keydown'])addEventListener(n,()=>setTimeout(stir));
-const loop=t=>{const dt=Math.min(.04,(t-last)/1000||0);last=t;if(!$('hold').hidden){if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if(!$('job').hidden){if(!KS.open)jobs.frame(dt);else if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if(!$('puz').hidden){pdraw(dt);if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if(!$('rest').hidden){nap(dt);if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if($('house').hidden&&$('win').hidden&&$('intro').hidden&&!KS.open){if(!before&&bg){before=off(2,2);draw(true);shot(before)}step(dt);draw()}else if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05);if(resting())dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},200);else requestAnimationFrame(loop)};
+const loop=t=>{const dt=Math.min(.04,(t-last)/1000||0);last=t;if(!$('hold').hidden){if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if(!$('job').hidden){if(!popup())jobs.frame(dt);else if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if(!$('puz').hidden){pdraw(dt);if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if(!$('rest').hidden){nap(dt);if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05)}else if($('house').hidden&&$('win').hidden&&$('intro').hidden&&!popup()){if(!before&&bg){before=off(2,2);draw(true);shot(before)}step(dt);draw()}else if(hum&&ac)hum.gain.setTargetAtTime(0,ac.currentTime,.05);if(resting())dozing=setTimeout(()=>{dozing=0;requestAnimationFrame(loop)},200);else requestAnimationFrame(loop)};
 
 /* ---------- reward and rooms ---------- */
 const portrait=(k,s,fill=.5)=>{const g=k.getContext('2d'),q=k.width/110;g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,110,110);vac(g,55,65,s,fill,2)};
@@ -599,6 +600,20 @@ $('sound').onclick=()=>{save.mute=!save.mute;keep();snd();audio();if(save.mute)h
 $('seek').onclick=()=>{audio();if(state=='play'&&!tidy())voice(ask(0));else if(state=='play')voice([toyclip()])};
 addEventListener('pagehide',()=>{saveRoom();jobs.stash()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(inRoom()&&roomTouched())pauseRoom();else saveRoom();jobs.away();hush();if(ac)ac.suspend().catch(()=>{})}else if(ac&&!save.mute)ac.resume().catch(()=>{})});
+/* ---------- the phone's Back button. The start screen, Pause and a finished room are the first screens, and leaving from them takes two presses ---------- */
+const up2=k=>!$(k).hidden,asks=()=>/^(Start over|Stop this puzzle)\?$/.test($('hd').textContent),onRooms=()=>up2('t-rooms');
+function depth(){return up2('gate')?4:up2('intro')?up2('how')?fromHouse?3:2:1:up2('hold')?asks()?3:1:up2('puz')||up2('job')||up2('rest')?2:up2('win')?1:up2('house')&&!onRooms()?3:2}
+function goBack(){
+ if(up2('gate')){$('gate').hidden=true;return true}
+ if(up2('intro')){if(!up2('how'))return false;if(fromHouse)play();else{onClip=null;hush();$('how').hidden=true;$('hello').hidden=false}return true}
+ if(up2('hold')){if(!asks())return false;$('hb').firstChild.click();return true}
+ if(up2('puz')){if(pz&&!pz.done&&pz.ps.some(p=>p.in))hold('Stop this puzzle?','The pieces start over next time.',[['Keep going',()=>{}],['Stop',pclose]]);else pclose();return true}
+ if(up2('job')){$('jx').click();return true}
+ if(up2('rest')){wake();return true}
+ if(up2('win'))return false;
+ if(up2('house')){if(onRooms())$('back').click();else tab('rooms');return true}
+ pauseRoom();return true}
+const deeper=new MutationObserver(()=>Back.need(depth()));for(const k of['gate','intro','how','hold','house','t-rooms','puz','rest','win','job'])deeper.observe($(k),{attributeFilter:['hidden']});
 /* ---------- start screen and how to play ---------- */
 const HOW=[g=>{tre(g,20,20,6,.6);tre(g,47,18,5,.55);g.save();g.scale(.85,.85);poly(g,'#d9974e',9,40,69,40,62,74,16,74);box(g,6,36,66,8,4,'#eab06a');for(let i=0;i<5;i++)for(let j=0;j<2;j++)box(g,17+i*9,49+j*11,6,6,2,'#b87432');g.restore()},g=>{g.scale(.72,.72);vac(g,46,46,0,.5,2)},g=>{block(g,22,26,'A',TILE[0],.72,-.12);block(g,45,42,'1',TILE[1],.72,.12)},g=>{g.scale(.72,.72);duster(g,50,28,.5)},g=>{g.scale(.95,.95);trash(g,10,9,.5)}];
 const lesson=()=>{$('hello').hidden=true;$('how').hidden=false;$('intro').hidden=false;$('intro').scrollTop=0;const li=[...$('how').querySelectorAll('li')];li.forEach((l,i)=>{l.className='';const g=l.firstChild.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,66,66);g.save();HOW[i](g);g.restore()});
@@ -616,16 +631,16 @@ const ro=new ResizeObserver(()=>{if(state=='play'&&!nclean&&!got&&!nd&&!grab&&!t
 requestAnimationFrame(loop);
 
 /* ---------- menus for children and for grown-ups ---------- */
-const paint=()=>{const d=document.documentElement.dataset;d.look=L.look;d.text=L.text;d.contrast=L.contrast?'high':'';store.set('look',L);const w=wallOf(room);document.body.style.setProperty('--wall',w);document.querySelector('meta[name=theme-color]').content=w;fit()};
+const paint=()=>{const d=document.documentElement.dataset;d.look=L.look;d.text=L.text;d.mode=L.mode;d.contrast=L.contrast?'high':'';store.set('look',L);const w=wallOf(room);document.body.style.setProperty('--wall',w);document.querySelector('meta[name=theme-color]').content=w;fit()};
 // the game can't be zoomed, so anyone who zoomed a menu gets the full screen back
 const vp=document.querySelector('meta[name=viewport]'),unzoom=()=>{if((visualViewport?.scale||1)>1.01){vp.content='width=device-width,initial-scale=1,maximum-scale=1';setTimeout(()=>{vp.content='width=device-width,initial-scale=1'},400)}};
-new MutationObserver(()=>{if(KS.open)hush();else{unzoom();if(!APP.busy())nudge()}}).observe(KS,{attributeFilter:['open']});
+const quiet=new MutationObserver(()=>{if(popup())hush();else{unzoom();if(!APP.busy())nudge()}});for(const d of[KS,Kit.feed])quiet.observe(d,{attributeFilter:['open']});
 const LEVELNAME=()=>`${LEVELS[save.lvl].n}${save.clock+save.dark+save.lanes?' +'+(save.clock+save.dark+save.lanes):''}`;
 const showLevel=()=>document.querySelectorAll('.lvnow').forEach(e=>e.textContent='Level: '+LEVELNAME());
-ACTIONS.level=()=>{kitOpen('Level',`<form id="set"><fieldset class="lv"><legend>Pick an age or a level</legend>${LEVELS.map((l,i)=>`<label><input type="radio" name="lvl" value="${i}" ${i==save.lvl?'checked':''}><span><b>${l.n}</b> <i>${l.age}</i><small>${l.text}</small></span></label>`).join('')}</fieldset><fieldset class="lv"><legend>Extra challenges, for any level</legend>${[['clock','Beat the clock','Race your own best time.'],['dark','Vacuum in the dark','Only the headlight shows the dirt.'],['lanes','Pro rows','Lines show how to vacuum neatly.']].map(k=>`<label><input type="checkbox" name="${k[0]}" ${save[k[0]]?'checked':''}><span><b>${k[1]}</b><small>${k[2]}</small></span></label>`).join('')}</fieldset><p class="soft small">Changing this starts the room over.</p></form>`,'Done');
+ACTIONS.level=()=>{kitOpen('Level',`<form id="set" data-saved><fieldset class="lv"><legend>Pick an age or a level</legend>${LEVELS.map((l,i)=>`<label><input type="radio" name="lvl" value="${i}" ${i==save.lvl?'checked':''}><span><b>${l.n}</b> <i>${l.age}</i><small>${l.text}</small></span></label>`).join('')}</fieldset><fieldset class="lv"><legend>Extra challenges, for any level</legend>${[['clock','Beat the clock','Race your own best time.'],['dark','Vacuum in the dark','Only the headlight shows the dirt.'],['lanes','Pro rows','Lines show how to vacuum neatly.']].map(k=>`<label><input type="checkbox" name="${k[0]}" ${save[k[0]]?'checked':''}><span><b>${k[1]}</b><small>${k[2]}</small></span></label>`).join('')}</fieldset><p class="soft small">Changing this starts the room over.</p></form>`,'Done');
  const f=$('set'),was=[save.lvl,save.clock,save.dark,save.lanes].join();f.onsubmit=e=>e.preventDefault();f.onchange=e=>{const t=e.target;save[t.name]=t.type=='checkbox'?+t.checked:+t.value;keep();showLevel()};
  const done=()=>{KS.removeEventListener('close',done);if([save.lvl,save.clock,save.dark,save.lanes].join()!=was){wip.drop('r'+save.room);start(save.room)}};KS.addEventListener('close',done)};
-ACTIONS.themes=()=>{kitOpen('House theme',`<form id="set">${looks(LOOKS,L.look)}<p class="soft">Changes the walls and menus. Floors stay the same, so dirt is easy to see.</p></form>`,'Done');const f=$('set');f.onsubmit=e=>e.preventDefault();f.onchange=e=>{L.look=e.target.value;paint();beep(660,0,.12,.12,990);if(!$('house').hidden){thumbs();shop()}}};
+ACTIONS.themes=()=>{kitOpen('House theme',`<form id="set" data-saved>${looks(LOOKS,L.look)}<p class="soft">Changes the walls and menus. Floors stay the same, so dirt is easy to see.</p><h3>Light or dark menus</h3>${seg('mode',MODES,L.mode)}</form>`,'Done');const f=$('set');f.onsubmit=e=>e.preventDefault();f.onchange=e=>{L[e.target.name]=e.target.value;paint();beep(660,0,.12,.12,990);if(!$('house').hidden){thumbs();shop()}}};
 const TOPICS=[
 ['Cleaning a room',['First, put the toys in the basket so the vacuum can wake up. On Easy, just tap them. On Medium and Hard, drag them, or tap a toy and then the basket. Then drag a finger on the floor and the vacuum follows. Rub the furniture to dust it. At 100%, take the vacuum to the trash can to finish the room and win a prize.','When a room is nearly clean, white rings and sparkles show what is left. The last tiny specks clean themselves up. Partway through, the cat makes a new mess, so a clean floor can get dirty again.','Tap the pause button at the top to stop for a while. The clock stops too. The game also pauses by itself if you leave it.']],
 ['Levels and challenges',['<button class="btn" type="button" data-do="level">Choose a level</button>','Easy is for about ages 3 to 5, Medium for 6 to 8, and Hard for 9 and up. Harder levels have bigger rooms, more dirt, narrower cleaning and fewer hints.','Beat the clock: put the toys away in time for 5 bonus seconds, then race your best time for that room. If time runs out, you can still finish and you lose nothing.','Vacuum in the dark: the lights go out after the toys are away, and come back on when the floor is clean.','Pro rows: clean the yellow row, following the arrows, then the next one. Rows overlap a little so no dirt is missed. On the stairs, each step is a row.']],
@@ -633,17 +648,16 @@ const TOPICS=[
 ['Learning games',['The boxes at the top show what to find, and the next one is lit up. Vacuum over the matching block to pick it up. A wrong block just wiggles. After a few seconds, the right one bounces. Tap the boxes to hear what to look for.','To choose the game, tap Rooms, then Grown-ups. Pick letters, numbers, words, names, a missing letter, counting, shapes, colors, animals, adding, or a surprise mix with a bit of everything in one room. Mix shuffles all of them, and None turns them off.']],
 ['Super suction, battery and break time',['Vacuum up the glowing battery on the floor for a few seconds of extra-wide cleaning.','Neat vacuuming saves battery. Straight lines without extra scribbles can clean 4 rooms on one charge and win a bonus star. Tidy cleaning gets 3 rooms, and lots of extra driving gets 2. When it runs low, drag the plug to the charger while everybody rests. Tap the battery any time to take a break.']],
 ['Stars, puzzles and real chores',['Each clean room or finished puzzle wins a star. Spend stars under Rooms, then Decorate, on cat hats, wall colors and rugs. New vacuums and treasures are under Rooms too.','After a room is clean, tap Puzzle to put it back together. Choose 4, 6, 9 or 12 pieces. Clean every room to open the whole-house puzzle.','Under Rooms, then Grown-ups, tap the chore button after a real chore. A grown-up answers a multiplication question, and the player gets 2 stars. The first and fifth chores also win a special vacuum.']],
-['Themes, sound and captions',['Themes, on the start screen and under Rooms, then Decorate, changes the walls and menus. Text size and high contrast are in the grown-ups part.','Nothing plays until you choose Play with sound. The music note turns all sound on or off.','<button class="btn capnow" type="button" data-do="caps">Captions</button>','Captions show every spoken line in words at the top of the game, with the sound on or off. You can also turn them on or off from the pause screen.','The letter A with sound waves on this screen reads it in your phone’s own voice. To change that voice or its speed, use your phone’s text-to-speech settings.']],
+['Themes, sound and captions',['Themes, on the start screen and under Rooms, then Decorate, changes the walls and menus. Choose System, Light or Dark menus there too. System matches your phone. Text size and high contrast are in the grown-ups part.','Nothing plays until you choose Play with sound. The music note turns all sound on or off.','<button class="btn capnow" type="button" data-do="caps">Captions</button>','Captions show every spoken line in words at the top of the game, with the sound on or off. You can also turn them on or off from the pause screen.','The letter A with sound waves on this screen reads it in your phone’s own voice. To change that voice or its speed, use your phone’s text-to-speech settings.']],
 Vote.topic('Voting is for grown-ups. Tap <b>For grown-ups</b> at the top of Help, answer the question, then tap <b>Vote on ideas</b>.'),
+['The Back button',['Your phone’s Back button pauses the game, or closes what’s open. In a puzzle, it asks first, so no pieces are lost.','From Pause, or from the start screen, press it twice to leave. Your place is kept.']],
 ['Saving, feedback and privacy',['Anyone can send stars or a comment. Look for Feedback or the speech bubble on every screen. While you’re playing, tap Pause first.','Half-cleaned rooms, the whole house and the lawn keep your place, even if you close the game. Come back and tap Keep going or Start over. Changing the level starts them over. The other chores are short and start over, but Snow day keeps the parts you finished.','Progress is saved only on this device. There are no accounts, ads or tracking. Clearing the browser’s data erases everything.','The grown-ups part can save a backup and bring it back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It can also include the level, the settings in use and what was played last, which the form shows you first. You can untick that. If you tick the box, it adds a picture of the screen you were on. The picture shows only this game. It never includes a name.',Vote.privacy]],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message on the start screen or the Rooms screen says which version you have, which one is ready and the main change. It installs only when you tap Update now.']]];
 document.querySelectorAll('.fbk').forEach(b=>{b.type='button';b.innerHTML=icon('talk')});
-// The picture is of the screen Feedback was tapped on. From Help or the Grown-ups tab, it's the last game they paused or left, if there is one
-{const form=ACTIONS.feedback;ACTIONS.feedback=b=>{const game=!$('hold').hidden,menu=KS.open||b&&b.closest&&b.closest('#t-grown');hush();if(game)look();else if(!menu||!Snapshot.has())KS.open?Snapshot.take('dialog,'+EXTRA):Snapshot.take(EXTRA);form(b)}}
 ACTIONS.help=()=>{kitHelp(TOPICS,'<div class="two"><button class="btn main" type="button" data-do="tour">Walkthrough</button><button class="btn" type="button" data-do="feedback">Feedback</button><button class="btn" type="button" data-do="grown" style="grid-column:1/-1">For grown-ups</button></div>');showCaps()};
 ACTIONS.tour=()=>{close();fromHouse=!$('house').hidden;audio();lesson()};
 ACTIONS.grownmenu=()=>kitOpen('For grown-ups',`<div class="menu">${row('gear','Text size and backup','grownset')}${Vote.mark(row('talk','Vote on ideas','vote'))}${row('share','Share this app','share')}${row('phone','Put it on your phone','install')}${row('news','What’s new','news',APP.version)}${row('apps','More of our apps','apps')}${row('info','About this app','credits')}</div>`);
-ACTIONS.grownset=()=>{kitOpen('Text size and backup',`<form id="set"><h3>Text</h3>${seg('text',TEXTS,L.text)}${tick('contrast',L.contrast,'High contrast')}<h3>Backup</h3>${backupHtml('stars, vacuums, treasures, puzzles and best scores')}</form>`,'Done');
+ACTIONS.grownset=()=>{kitOpen('Text size and backup',`<form id="set" data-saved><h3>Text</h3>${seg('text',TEXTS,L.text)}${tick('contrast',L.contrast,'High contrast')}<h3>Backup</h3>${backupHtml('stars, vacuums, treasures, puzzles and best scores')}</form>`,'Done');
  const f=$('set');f.onsubmit=e=>e.preventDefault();f.onchange=async e=>{const t=e.target;if(t.type!='file'){L[t.name]=t.type=='checkbox'?t.checked:t.value;return paint()}
   const d=await readFile(t);if(!d?.done||!d.tre){close();return kitToast('That isn’t a Vroom the vacuum backup.')}
   const mute=save.mute;Object.assign(save,take(d),{bat:typeof d.bat=='number'?clamp(d.bat,0,1):1,mute});keep();wip.clear();showLevel();L=cleanLook(d.look);close();$('stars').textContent=save.stars;start(save.room);paint();$('house').hidden=true;$('intro').hidden=$('hello').hidden=false;$('how').hidden=true;portrait($('big'),save.skin,.3);kitToast('Your stars and treasures are back.')}};
@@ -651,11 +665,12 @@ ACTIONS.bksave=()=>{saveFile({...save,look:L},'vroom-backup.json');close();kitTo
 APP.invite='Try Vroom the vacuum, a cleaning game for young children.';
 APP.thanks='With thanks to the makers of the Kokoro voice and the Fredoka font. Read aloud icon by Microsoft, from Fluent System Icons.';
 // updates wait for the start screen or the Rooms screen, never the middle of cleaning
-let pend=false;const nudge=()=>{if(pend){pend=false;banner()}};
-APP.busy=()=>KS.open||!$('hold').hidden||!$('job').hidden||!$('gate').hidden||!(!$('intro').hidden&&!$('hello').hidden||!$('house').hidden&&$('intro').hidden);
+let pend=false;const nudge=()=>{if(pend){pend=false;Kit.banner()}};
+APP.busy=()=>popup()||!$('hold').hidden||!$('job').hidden||!$('gate').hidden||!(!$('intro').hidden&&!$('hello').hidden||!$('house').hidden&&$('intro').hidden);
 APP.waiting=()=>{pend=true;$('rooms').classList.add('dot');$('rooms').setAttribute('aria-label','Rooms. An update is ready')};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(arrived)$('hello').querySelector('p').textContent=`Welcome to your new home! ${save.stars} ${save.stars==1?'star':'stars'} came with you.`;
 showLevel();showCaps();paint();
-{let v=null;try{v=localStorage.getItem('vroom-ver');localStorage.removeItem('vroom-ver')}catch(e){}startUpdates(v)}
+{let v=null;try{v=localStorage.getItem('vroom-ver');localStorage.removeItem('vroom-ver')}catch(e){}Kit.startUpdates(v)}
+Back.start({back:goBack,depth});Back.need(depth());
 }

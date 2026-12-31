@@ -8,12 +8,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website"><meta property="og:title" content="Vroom the vacuum"><meta property="og:description" content="A cleaning game with levels for ages 3 and up, letters, numbers, puzzles, chores and an obstacle course. Free, with no ads and no sign-in."><meta property="og:url" content="https://jimperry-panda2770.github.io/vroom-the-vacuum/"><meta property="og:image" content="https://jimperry-panda2770.github.io/vroom-the-vacuum/icon-512.png">
 <link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="working.css"><link rel="stylesheet" href="vote.css">
+<link rel="stylesheet" href="working.css"><link rel="stylesheet" href="back.css"><link rel="stylesheet" href="vote.css"><link rel="stylesheet" href="menus.css">
 <style>
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fredoka-500.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fredoka-600.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fredoka-700.woff2) format("woff2")}
-:root{color-scheme:light;--wall:#2a9d9a;--ink:#2b1d3a;--sun:#ffd23f;--hot:#f0433a}
+:root{--wall:#2a9d9a;--ink:#2b1d3a;--sun:#ffd23f;--hot:#f0433a}
 :root{--menu:#6b3fa0;--start:#1c7471}
 :root[data-look=garden]{--menu:#24623a;--start:#1d5a35}
 :root[data-look=beach]{--menu:#0f5270;--start:#0f5a78}
@@ -21,8 +21,8 @@
 :root[data-look=snow]{--menu:#305270;--start:#34597a}
 :root[data-look=fantastic]{--menu:#5a1670;--start:#4a0f5e}
 :root[data-look=fantastic] #intro::before,:root[data-look=fantastic] #house::before{content:"";position:fixed;inset:0 0 auto;height:12px;background:linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0)}
-:root[data-contrast=high]{--menu:#000;--start:#000}[data-contrast=high] #sheet{--s:#000;--r:#000;--e:#000;--i:#000;--go:#000;--k:#000}[data-contrast=high] header,[data-contrast=high] footer{background:#000}
-@media(max-height:700px){#big{width:150px!important;height:150px!important}#intro h2{font-size:38px!important}}
+:root[data-contrast=high]{--menu:#000;--start:#000}[data-contrast=high] header,[data-contrast=high] footer{background:#000}
+@media(max-height:780px){#big{width:150px!important;height:150px!important}#intro h2{font-size:38px!important}}
 html[data-text=large]{font-size:18.5px}html[data-text=xl]{font-size:21px}html[data-text=xxl]{font-size:24px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
@@ -67,7 +67,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 <style>
 .over{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px}
 #win{background:#2b1d3a99}
-.card{background:var(--sun);border-radius:34px;padding:22px 22px 26px;width:min(360px,100%);text-align:center;box-shadow:0 8px 0 #0004;animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
+.card{background:var(--card);color:var(--cardink);border-radius:34px;padding:22px 22px 26px;width:min(360px,100%);text-align:center;box-shadow:0 8px 0 #0004;animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pop{from{transform:scale(.4)}}
 .card h2{margin:0;font-size:34px;line-height:1.05;font-weight:700}
 .card p{margin:8px 0 14px;font-size:19px}
@@ -81,7 +81,8 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 #gate .card button{min-height:54px}#ans button{background:#fff!important;color:var(--ink)!important}
 .card button{width:100%;min-height:62px;font-size:24px;background:var(--hot);color:#fff}
-#house{background:var(--menu);display:block;overflow-y:auto;touch-action:pan-y pinch-zoom;color:#fff;padding:16px 16px 40px}
+#house button{background:var(--btn);color:var(--btnink)}#house button[aria-pressed=true]{color:var(--ink)}
+#house{background:var(--menubg);display:block;overflow-y:auto;touch-action:pan-y pinch-zoom;color:#fff;padding:16px 16px 40px}
 .in{max-width:680px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #house h2{margin:0;font-size:30px;line-height:1.1;font-weight:700}
@@ -91,22 +92,22 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #list canvas,#plist canvas,#jl canvas{width:100%;aspect-ratio:1;border-radius:17px;display:block;margin-bottom:9px}
 #list svg,#plist svg{position:absolute;top:-6px;right:-6px;width:46px;height:46px}
 #modes{display:flex;flex-wrap:wrap;gap:8px}
-#modes button[aria-pressed=true]{background:var(--sun)}
+#house #modes button[aria-pressed=true]{background:var(--sun)}
 #tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
-#tabs button{padding:0 10px;font-size:16px;background:#fff3;color:#fff;box-shadow:none}#tabs button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#house #tabs button{padding:0 10px;font-size:16px;background:#fff3;color:#fff;box-shadow:none}#house #tabs button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
 #house section>h3:first-child{margin-top:0}#house p{margin:0 0 12px;font-size:clamp(18px,1.125rem,27px)}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
 .shop button{padding:6px 4px 10px;font-size:15px;border-radius:20px}
-.shop button[aria-pressed=true]{background:var(--sun)}.shop button:disabled{opacity:.6;cursor:default}
+#house .shop button[aria-pressed=true]{background:var(--sun)}.shop button:disabled{opacity:.6;cursor:default}
 .shop canvas{width:76px;height:76px;display:block;margin:0 auto 5px;border-radius:14px}
 .shop svg{width:15px;height:15px;vertical-align:-2px}
 #skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
 #skins button{padding:4px 4px 10px;font-size:15px;border-radius:20px}
-#skins button[aria-pressed=true]{background:var(--sun)}
-#skins button:disabled{background:#0003;color:#fff;box-shadow:none;cursor:default}
+#house #skins button[aria-pressed=true]{background:var(--sun)}
+#house #skins button:disabled{background:#0003;color:#fff;box-shadow:none;cursor:default}
 #skins button:disabled canvas{filter:brightness(0);opacity:.35}
 #tre{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
-#tre div{background:#fff;color:var(--ink);border-radius:20px;padding:6px 4px 10px;text-align:center;font-size:15px;font-weight:600;line-height:1.1}
+#tre div{background:var(--btn);color:var(--btnink);border-radius:20px;padding:6px 4px 10px;text-align:center;font-size:15px;font-weight:600;line-height:1.1}
 #tre div.no{background:#0003;color:#fff}#tre .no canvas{filter:brightness(0);opacity:.35}
 #tre canvas{width:64px;height:64px;display:block;margin:0 auto 4px}
 #skins canvas{width:80px;height:80px;display:block;margin:0 auto}
@@ -123,7 +124,8 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 </style>
 <div id="rest" class="over" role="dialog" aria-modal="true" aria-labelledby="rh" hidden><canvas id="nap" aria-label="A person resting in a recliner. Drag the plug to the charger."></canvas><h2 id="rh">Break time!</h2><p id="rt"></p><button id="skip">Skip</button><button data-do="feedback" class="fbk" aria-label="Feedback"></button><button id="go" hidden>Back to cleaning!</button></div>
 <style>
-#intro{z-index:7;background:var(--start);color:#fff;overflow-y:auto;touch-action:pan-y pinch-zoom}
+#intro button{background:var(--btn);color:var(--btnink)}
+#intro{z-index:7;background:var(--startbg);color:#fff;overflow-y:auto;touch-action:pan-y pinch-zoom}
 #intro>div{width:min(400px,100%);margin:auto;text-align:center}
 #intro h2{font-size:46px;line-height:1;margin:0 0 6px;font-weight:700}
 #big{width:230px;height:230px;display:block;margin:0 auto 14px}
@@ -160,7 +162,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 <div id="puz" class="over" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><div class="ph"><h2 id="pt"></h2><span class="tb"><button data-do="feedback" class="fbk" aria-label="Feedback"></button><button id="px">Skip</button></span></div><div id="sizes"><span>Pieces</span><button data-n="4">4</button><button data-n="6">6</button><button data-n="9">9</button><button data-n="12">12</button></div><div id="pw"><canvas id="pc" aria-label="A jigsaw puzzle. Drag each piece to its place."></canvas><div id="pend" hidden><p id="pm"></p><button id="pg"></button></div></div></div>
 <style>
 #update{z-index:8}
-#sheet .lv{display:grid;gap:.45rem}#sheet .lv legend{margin-bottom:.45rem}#sheet .lv label{display:flex;gap:.7rem;align-items:flex-start;padding:.4rem .7rem;border:2px solid var(--e);border-radius:12px;cursor:pointer}#sheet .lv label:has(:checked){border-color:var(--k);box-shadow:inset 0 0 0 1px var(--k)}#sheet .lv input{width:1.35rem;height:1.35rem;flex:none;margin:.1rem 0 0;accent-color:var(--k)}#sheet .lv i{font-style:normal;color:var(--s);margin-left:.3rem}#sheet .lv small{display:block;font-size:.92em;color:var(--s);line-height:1.25}#sheet .lv label:has(:focus-visible){outline:3px solid var(--k);outline-offset:2px}
+#ksheet .lv{display:grid;gap:.45rem}#ksheet .lv legend{margin-bottom:.45rem}#ksheet .lv label{display:flex;gap:.7rem;align-items:flex-start;padding:.4rem .7rem;border:2px solid var(--e);border-radius:12px;cursor:pointer}#ksheet .lv label:has(:checked){border-color:var(--k);box-shadow:inset 0 0 0 1px var(--k)}#ksheet .lv input{width:1.35rem;height:1.35rem;flex:none;margin:.1rem 0 0;accent-color:var(--k)}#ksheet .lv i{font-style:normal;color:var(--s);margin-left:.3rem}#ksheet .lv small{display:block;font-size:.92em;color:var(--s);line-height:1.25}#ksheet .lv label:has(:focus-visible){outline:3px solid var(--k);outline-offset:2px}
 
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tb{display:flex;gap:8px;flex:none}
 #rooms.dot{position:relative}#rooms.dot::after{content:"";position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--hot);border:3px solid #fff}
@@ -172,34 +174,28 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #jw{flex:1;position:relative;overflow:hidden}#jc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #jhint{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:max-content;max-width:92%;background:#fff;color:var(--ink);border-radius:22px;padding:12px 18px;font-size:clamp(18px,1.1rem,21px);line-height:1.2;font-weight:600;text-align:center;pointer-events:none;box-shadow:0 5px 0 #0003}
 #jb{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:12px;padding:0 16px}#jb button{flex:1;max-width:220px;min-height:62px;font-size:22px}#jb button+button{background:var(--hot);color:#fff}
-#sheet .ctx{display:flex;gap:.7rem;align-items:flex-start;margin:.2rem 0 .3rem;font-weight:600;cursor:pointer}#sheet .ctx input{width:1.35rem;height:1.35rem;flex:none;margin:.1rem 0 0;accent-color:var(--k)}#sheet .ctx small{display:block;font-weight:400;font-size:.86em;line-height:1.3;color:var(--s)}
-#sheet textarea{min-height:0;height:3.2rem}
-#sheet .foot.duo{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}#sheet #fb .stars{position:relative}#sheet #fb .stars output{position:absolute;right:0;top:0;width:auto;margin:0}
-#sheet .pic{display:flex;align-items:center;justify-content:space-between;gap:.7rem}#sheet .pic .ctx{flex:1;margin:0}#sheet .thumb{flex:none;border-radius:8px;overflow:hidden;border:2px solid var(--e)}#sheet .thumb img{display:block;height:3.6rem;width:auto;max-width:7rem;object-fit:cover}
-#sheet .thumb.big{position:absolute;inset:0;z-index:3;border:0;border-radius:0;background:var(--p);display:grid;place-items:center;padding:.4rem}#sheet .thumb.big img{height:100%;max-width:100%;object-fit:contain;min-height:0}
 #seek b canvas[data-a]{width:36px;height:36px}
-#sheet #hl summary{min-height:2.3rem}
 #jl{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important;gap:10px!important;margin-top:0!important}#jl button{padding:5px 5px 8px;font-size:15.5px;line-height:1.15;border-radius:19px}#jl button canvas{margin-bottom:6px;border-radius:14px}
-#jend{color:var(--ink);position:absolute;inset:0;background:#2b1d3a99;display:flex;align-items:center;justify-content:center;padding:16px}#jend .two button{min-height:58px}#ja{background:#6b3fa0}
+#jend{position:absolute;inset:0;background:#2b1d3a99;display:flex;align-items:center;justify-content:center;padding:16px}#jend .two button{min-height:58px}#ja{background:#6b3fa0}
 </style>
 <div id="job" class="over" role="dialog" aria-modal="true" aria-labelledby="jt" hidden><div class="ph"><h2 id="jt"></h2><span id="jp"></span><button id="jx" class="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button></div><div class="track"><div id="jf"></div></div><div id="jw"><canvas id="jc" aria-label="Drag your finger to do the chore."></canvas><div id="jhint" hidden></div><div id="jb" hidden></div><div id="jend" hidden><div class="card"><h2 id="jm"></h2><p id="js"></p><div class="two"><button id="ja">Again</button><button id="jd">Done</button></div><button type="button" data-do="feedback" class="fbt">Feedback</button></div></div></div></div>
 <style>
 .fbk{width:52px;min-height:48px;height:48px;padding:0;display:grid;place-items:center;flex:none}.fbk svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #rest .fbk{position:absolute;right:16px;top:72px}#how{position:relative}#intro #how .fbk{position:absolute;right:0;top:-6px;width:52px;min-height:48px;margin:0;display:grid}
-.card .fbt{min-height:44px;margin-top:10px;font-size:18px;background:none;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.card .fbt{min-height:44px;margin-top:10px;font-size:18px;background:none;color:var(--cardink);box-shadow:inset 0 0 0 2.5px var(--cardink)}
 #intro .pair:has([data-do=feedback]){grid-template-columns:1fr 1.25fr 1fr;gap:8px}#intro .pair:has([data-do=feedback]) button{padding:0 4px;font-size:18px}
-#hold .low{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}#hold #hb .low button{min-height:46px;font-size:18px;padding:0 6px;background:none;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+#hold .low{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}#hold #hb .low button{min-height:46px;font-size:18px;padding:0 6px;background:none;color:var(--cardink);box-shadow:inset 0 0 0 2.5px var(--cardink)}
 @media(max-height:560px){#win{align-items:flex-start;overflow-y:auto;touch-action:pan-y}#win .card{margin:auto;padding:12px 18px 14px;width:min(520px,100%)}#win .ba{display:none}#prize{width:84px;height:84px}#win .card h2{font-size:28px}#win .card p{margin:4px 0 8px}#win .two button{min-height:52px}}
 @media(max-width:430px){#puz h2{font-size:21px}#house .top{gap:8px}#house .top h2{font-size:25px}#house .tb{gap:6px}#house .tb button:not(.fbk){padding:0 12px}}
 .pz{width:52px;min-height:48px;height:48px;padding:0;display:grid;place-items:center}
 #cap{position:fixed;left:0;right:0;z-index:6;display:flex;justify-content:center;padding:0 10px;pointer-events:none}#cap[hidden]{display:none}
 #cap span{background:#1a1026ed;color:#fff;border-radius:12px;padding:7px 14px;font-size:clamp(17px,1.08rem,25px);line-height:1.25;font-weight:600;text-align:center;max-width:560px;text-wrap:balance}
-#hold{background:#2b1d3ab8}#hb{display:grid;gap:10px}#hb button{min-height:58px;font-size:21px}#hold #hb button{background:#fff;color:var(--ink)}#hold #hb>button:first-child{background:var(--hot);color:#fff}
+#hold{background:#2b1d3ab8}#hb{display:grid;gap:10px}#hb button{min-height:58px;font-size:21px}#hold #hb button{background:var(--btn);color:var(--btnink)}#hold #hb>button:first-child{background:var(--hot);color:#fff}
 </style>
 <div id="hold" class="over" role="dialog" aria-modal="true" aria-labelledby="hd" aria-describedby="hp" hidden><div class="card"><h2 id="hd"></h2><p id="hp"></p><div id="hb"></div></div></div>
 <div id="cap" aria-hidden="true" hidden><span></span></div>
 <div id="gate" class="over" role="dialog" aria-modal="true" aria-labelledby="gt" hidden><div class="card"><h2 id="gt">Grown-ups only</h2><p id="gq"></p><div id="ans"></div><button id="gx">Never mind</button></div></div>
 
-<div id="update" role="status"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div><div id="ksay" class="sr" role="status" aria-live="assertive"></div>
-<script src="version.js"></script><script src="working.js"></script><script src="saves.js"></script><script src="snapshot.js"></script><script src="kit.js"></script>
+<div id="update" role="status"></div><dialog id="ksheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div>
+<script src="version.js"></script><script src="working.js"></script><script src="saves.js"></script><script src="back.js"></script><script src="kit.js"></script><script src="snapshot.js"></script><script src="names.js"></script>
 <script src="captions.js"></script><script src="chores.js"></script><script src="vote.js"></script><script src="game.js"></script></body></html>

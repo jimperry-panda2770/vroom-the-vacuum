@@ -3,13 +3,28 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.10.1',
+  version: '1.11.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
+  // Nothing in the game shows a name or anything people type, so the picture for feedback shows everything.
+  pictures: 'open',
+  // The words beside the box for app details in Feedback.
+  contextLabel: 'Include what I was playing',
+  qr: 'qr.svg',
+  // These need the grown-ups question. Feedback doesn't, so children can use it too.
+  grownUps: { actions: ['vote', 'share', 'sharelink', 'apps', 'install', 'grownset', 'bksave'], text: 'This part has voting, backups, sharing and links to our other apps.' },
   notes: [
+    { version: '1.11.0', date: 'December 30, 2026', main: 'Your phone’s Back button works, and menus can be dark.', items: [
+      'Your phone’s Back button pauses the game, or closes what’s open. From Pause, press it twice to leave.',
+      'Menus can be System, Light or Dark, under Themes. System matches your phone, so menus may look darker than before. The house keeps its colors.',
+      'Back in a puzzle asks first, so no pieces are lost by accident.',
+      'Feedback from a menu, such as Level, can include a picture of that menu.',
+      'Large words fit better in Help and on the theme tiles.',
+      'Reading aloud uses only voices stored on your phone. If it has none, the button is hidden. The recorded voice still works.'
+    ] },
     { version: '1.10.1', date: 'December 30, 2026', main: 'Voting is now in the grown-ups part.', items: [
       'Tap Help, then For grown-ups, then Vote on ideas. Votes already sent are kept.',
       'Feedback is still open to everyone, on every screen.'
