@@ -6,19 +6,11 @@ A cleaning game for young children. Drag a finger and a smiling vacuum follows, 
 
 It installs to the home screen and works offline. There are no accounts, no ads and no tracking. Progress is saved only in the browser on each device.
 
-## Turning on the website (once)
+## Changing the game
 
-1. In this repository, open **Settings > Pages**.
-2. Under **Build and deployment**, set Source to **Deploy from a branch**.
-3. Choose the **main** branch and the **/ (root)** folder, then **Save**. The address above usually works within a few minutes.
+`main` is what people play, so nothing goes there directly. Each change gets its own branch and pull request, and merging publishes it. When a file people download changes, raise the version in `version.js` and `CHANGELOG.md`, or players won't get it. Players see what's new and install it when they tap **Update now**.
 
-## Publishing an update
-
-1. Open `version.js`. Raise the version number (for example `1.0.0` to `1.1.0`) and add a note at the top of the list saying what changed.
-2. Upload every changed file **together with `version.js`** in one commit to **main**. Start the commit title with the version, such as `v1.1.0: Add a garage`, and summarize the changes in the description.
-3. Players see which version is ready, with its one-line `main` note, on the start screen or the Rooms screen. It installs when they tap **Update now**.
-
-If `version.js` is not changed, players keep the old copy and see no message.
+`npm ci`, then `npm run checks` for the quick checks, or `npm test` for everything. [docs/testing.md](docs/testing.md) explains them, and [docs/how-it-works.md](docs/how-it-works.md) says what is saved and what is sent.
 
 The recorded voices are kept on the phone apart from the app, so an update doesn’t download them again. If a voice file changes, also raise `VOICE_NO` in `sw.js`.
 
@@ -50,6 +42,8 @@ Every screen has a Feedback button, or a speech bubble where there's less room. 
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `snapshot.js` | Makes the picture for feedback. It can be used in any app |
 | `sw.js` | Offline play and updates |
+| `working.js`, `working.css` | Covers the screen while something is saved or sent, then says how it ended. The same in every app that has it |
+| `CLAUDE.md`, `.claude/`, `.github/`, `docs/`, `scripts/`, `tests/` | Rules, checks, tests and guides. Never downloaded by players |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |
 | `fredoka-*` | The Fredoka font and its license |
