@@ -6,7 +6,8 @@ const FILES = ['./', 'index.html', 'kit.css', 'version.js', 'working.js', 'saves
 
 // The recorded voices are large and rarely change, so they're kept apart and stay through updates.
 // If a voice file ever changes, raise the number in VOICE_NO, or people will keep the old one.
-const VOICE_NO = 1, VOICE = PREFIX + 'voice-' + VOICE_NO, VOICES = ['voice.mp3', 'voice2.mp3'];
+// A new file needs no new number: only that one is downloaded.
+const VOICE_NO = 1, VOICE = PREFIX + 'voice-' + VOICE_NO, VOICES = ['voice.mp3', 'voice2.mp3', 'voice3.mp3'];
 async function keepVoices() {
   const box = await caches.open(VOICE), old = VOICE_NO === 1 ? (await caches.keys()).filter(k => k === PREFIX + '1.6.0') : []; // 1.6.0 kept these same voices with the app. Older versions had different ones
   for (const f of VOICES) {

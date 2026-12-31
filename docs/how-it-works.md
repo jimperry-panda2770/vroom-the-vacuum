@@ -29,10 +29,13 @@ All our apps share one web address and one storage area, so the beginning of eac
 - `best` holds times in tenths of a second, such as `0-3` for Easy, room 3. `tune` means they are from after the rooms grew in 1.6.0.
 - `find` is the kind of blocks. `bag` and `lastk` keep Mix from repeating, and `abc`, `num` and so on count how far each has come.
 - `far` is the best of Endless room, `snow` the part of Snow day, and `help` the real chores.
+- `jobs` counts how often each chore was finished, by name, such as `mow`. `dishes` and `plants` are new in 1.12.0.
 
 ### The shape of `vroom-wip`
 
 `r0` to `r6` are rooms, and the rest are chores by name. `l` is the level. In a room, `c` and `d` are the floor and the dust, a digit for each spot. **If the number of spots changes, the room is thrown away.** So moving furniture or changing sizes makes people start their room over. `tests/room.json` is a real one from version 1.10.1.
+
+`dishes` has the part it is in (`ph`), plates scraped (`cp`), the food left on this plate (`m`), the order (`o`) and how many are in (`n`). `plants` has the kinds (`k`), the water each one had (`w`), puddles (`p`) and the water in the can (`v`). `revive()` in `chores.js` checks them, and starts the chore over if they make no sense.
 
 ### Changing it is high risk
 
@@ -44,7 +47,7 @@ What comes from a backup file or the old address's link goes through `take()`, w
 
 ## The voice
 
-Every spoken line is in `voice.mp3` or `voice2.mp3`. `VO` and `VO2` in `game.js` say where each begins and how long it is. `tests/unit/voices.test.js` checks that they match `captions.js` and the chores. Read aloud, in the menus, uses the phone's own voice instead, and only one that is stored on the phone.
+Every spoken line is in `voice.mp3`, `voice2.mp3` or `voice3.mp3`. `VO`, `VO2` and `VO3` in `game.js` say where each begins and how long it is. `tests/unit/voices.test.js` checks that they match `captions.js` and the chores. Read aloud, in the menus, uses the phone's own voice instead, and only one that is stored on the phone.
 
 ## What leaves the device
 
@@ -57,7 +60,7 @@ The box for what was played starts ticked, and shows its words. The box for the 
 
 ## Offline use and updates
 
-`sw.js` keeps a copy of every file under the game's version. A new version downloads in the background and waits for **Update now**. In the middle of cleaning, a dot on Rooms waits instead. A download that fails is dropped, and the old version keeps working. The voices are kept apart from the rest, so an update doesn't download those 2.5 MB again.
+`sw.js` keeps a copy of every file under the game's version. A new version downloads in the background and waits for **Update now**. In the middle of cleaning, a dot on Rooms waits instead. A download that fails is dropped, and the old version keeps working. The voices are kept apart from the rest, so an update doesn't download those 2.7 MB again. A new voice file can be added without raising `VOICE_NO`, and only that file is downloaded. Changing one needs a higher number, and downloads them all.
 
 Any change to a file people download needs a higher version. Otherwise it never reaches their devices.
 
