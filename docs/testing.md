@@ -22,7 +22,7 @@ There is no build, so "production build" means: serve the real files in a folder
 
 | File | Covers |
 | --- | --- |
-| `game.spec.js` | Cleaning a room from the toys to the trash can, every kind of block, every room and level, puzzles, all eight chores on Easy and Hard, the shop, breaks, the walkthrough, settings, the grown-ups question, Help and sharing |
+| `game.spec.js` | Cleaning a room from the toys to the trash can, every kind of block, every room and level, puzzles, all ten chores on Easy and Hard, the shop, breaks, the walkthrough, settings, the grown-ups question, Help and sharing |
 | `standards.spec.js` | The Back button, System, Light and Dark, Feedback on every screen, the picture for feedback, and names that are used twice on the page |
 | `data.spec.js` | Saved progress and unfinished rooms, damage, backups, progress brought over by the old link, full storage |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
