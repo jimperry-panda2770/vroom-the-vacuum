@@ -7,6 +7,21 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.15.0] - 2026-12-31
+
+### Added
+- `pizza` in `chores.js` (Make a pizza), in Kitchen and care. It wins a star, follows the three levels and keeps its place.
+- Kitchen safety words in speech bubbles, said by a grown-up and then the cat. The bubbles show with captions off.
+- A wash-your-hands offer at the start of the pizza, which leads back to it.
+- `voice6.mp3`, with twelve spoken clips in `VO6`, in three voices. `VOICE_NO` stays 1.
+
+### Fixed
+- How long a caption stays up now counts the lines in `VO5`, added in 1.14.0.
+
+### Saved data
+- `jobs` in `vroom1` can hold `pizza`, and `take()` lets it in. `vroom-wip` can hold an unfinished one. Nothing else changed.
+- Older versions leave out the new count. The stars won stay.
+
 ## [1.14.0] - 2026-12-31
 
 ### Added

@@ -189,5 +189,17 @@ self.CAPTIONS = {
   "fshirt": "Now fold the shirts.",
   "faway": "Put each one in its drawer.",
   "dfold": "Great! All folded, and put away!",
-  "foffer": "Now let’s fold it!"
+  "foffer": "Now let’s fold it!",
+  "jpizza": "Let’s make a pizza! Stretch the dough.",
+  "nsauce": "Now spread the sauce.",
+  "ntop": "Add the toppings you like.",
+  "noven": "All done? A grown-up puts it in the oven.",
+  "nbake": "Mmm, it’s baking.",
+  "dpiz": "Yummy pizza! You made that!",
+  "ghot": "Hot! Stand back!",
+  "chot": "Hot! Stand back!",
+  "gbehind": "Behind you!",
+  "cbehind": "Behind you!",
+  "gsharp": "Sharp! A grown-up does this part.",
+  "csharp": "Sharp! A grown-up does this part."
 };

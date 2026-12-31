@@ -1,5 +1,5 @@
 'use strict';
-/* More chores and adventures: the whole house, the endless room, the obstacle course, the lawn, the leaves, the laundry, the car, the snow, the dishes, the plants, washing hands, feeding the cat, making the bed and folding the laundry.
+/* More chores and adventures: the whole house, the endless room, the obstacle course, the lawn, the leaves, the laundry, the car, the snow, the dishes, the plants, washing hands, feeding the cat, making the bed, folding the laundry and making a pizza.
    game.js calls Chores(api) once, with its drawing helpers, sounds and saved progress. Each job is one object:
    { hint, voice, start(), frame(dt), draw(g), down(), move(), up(), progress(), status() }. Nobody can lose any of them. */
 self.Chores = api => {
@@ -766,12 +766,110 @@ JOBS.fold = (() => {
     pic: k => { k.fillStyle = '#e8f7ec'; k.fillRect(0, 0, 200, 200); [['#2f80ed', 134], ['#ffc400', 108], ['#f0433a', 82]].forEach(([c, y]) => { box(k, 30, y, 100, 34, 10, c); line(k, INK, 4, k => k.roundRect(30, y, 100, 34, 10)); }); k.save(); k.translate(158, 130); cloth(k, { t: 'sock', c: '#4cb944' }, 1.4); k.restore(); } };
 })();
 
+/* ---------- make a pizza, with the kitchen safety words ---------- */
+JOBS.pizza = (() => {
+  const KINDS = [['cheese', 'Cheese'], ['tomato', 'Tomato'], ['shroom', 'Mushroom'], ['pepper', 'Pepper'], ['olive', 'Olive'], ['pineapple', 'Pineapple'], ['basil', 'Basil']];
+  const kinds = () => lvl() === 2 ? KINDS : KINDS.slice(0, 4), PHASES = ['dough', 'sauce', 'top', 'oven', 'bake'], MOST = 40;
+  const HINT = { dough: 'Stretch the dough!', sauce: 'Spread the sauce!', top: 'Add the toppings you like!', oven: 'Tap the grown-up!' }, VOICE = { dough: 'jpizza', sauce: 'nsauce', top: 'ntop', oven: 'noven', bake: 'nbake', hot: 'ghot', slice: 'gsharp' };
+  // the safety words: a grown-up says each one first, then the cat says it too, each with a speech bubble that shows with captions off
+  const SAFE = { hot: { at: 0, g: 'ghot', c: 'chot', words: ['Hot! Stand back!'] }, behind: { at: 2.6, g: 'gbehind', c: 'cbehind', words: ['Behind you!'] }, sharp: { at: 0, g: 'gsharp', c: 'csharp', words: ['Sharp! A grown-up', 'does this part.'] } };
+  const AFTER = { hot: 1.9, behind: 1.6, sharp: 3 }, LONG = { bake: 7, hot: 4.6, slice: 6.4 };
+  // where the sauce goes, from the middle of the pizza
+  const DABS = [[0, 0], ...[0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * 1.047) * .34, Math.sin(i * 1.047) * .34]), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => [Math.cos(i * .524) * .68, Math.sin(i * .524) * .68])];
+  let ph, e, dabs, on, t, held, px, py, wide, cx, cy, R, said;
+  const place = () => { wide = W > H * 1.05; const rows = lvl() === 2 ? 2 : 1; if (wide) { cx = W * .42; cy = 222; R = 104; } else { const low = H - 108 - rows * 84; cx = W / 2; R = clamp((low - 205) / 2, 68, 132); cy = clamp((low + 205) / 2, 205 + R, Math.max(205 + R, low - R)); } };
+  const tray = () => kinds().map((k, i) => { if (wide) return [W - 128 + (i % 2) * 80, 130 + Math.floor(i / 2) * 80]; const n = kinds().length, per = n > 4 ? 4 : n, row = Math.floor(i / per), inRow = Math.min(per, n - row * per), rows = Math.ceil(n / per); return [W / 2 + (i % per - (inRow - 1) / 2) * 90, H - 138 - (rows - 1 - row) * 84]; });
+  const chef = () => wide ? [W - 232, H - 30] : [W - 92, 196];
+  // the dough is a soft shape with six sides, each stretched on its own
+  const reach = i => R * (.5 + .5 * e[i]), edge = (i, r = reach(i)) => [cx + Math.cos(i * 1.047 - 1.571) * r, cy + Math.sin(i * 1.047 - 1.571) * r];
+  const blob = (k, c, grow) => { const p = [0, 1, 2, 3, 4, 5].map(i => edge(i, reach(i) * grow)), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; poly(k, c, ...mid(p[5], p[0])); k.beginPath(); k.moveTo(...mid(p[5], p[0])); for (let i = 0; i < 6; i++) k.quadraticCurveTo(...p[i], ...mid(p[i], p[(i + 1) % 6])); k.fillStyle = c; k.fill(); };
+  const topping = (k, kind, x, y, s = 1) => { k.save(); k.translate(x, y); k.scale(s, s); if (kind === 'cheese') { [-9, 0, 9].forEach((q, i) => box(k, q - 3, -11 + i % 2 * 4, 6, 20, 3, '#ffe27a')); } else if (kind === 'tomato') { dot(k, 0, 0, 13, '#d9352c'); dot(k, 0, 0, 9, '#f0655c'); [[-4, -3], [4, -2], [0, 5]].forEach(p => dot(k, p[0], p[1], 2, '#ffd9a0')); } else if (kind === 'shroom') { dot(k, 0, -3, 13, '#e9d9c2', 9); box(k, -5, -2, 10, 14, 4, '#f7ecda'); line(k, '#b89b76', 2, k => k.arc(0, -3, 8, Math.PI, 0)); } else if (kind === 'pepper') { line(k, '#2f9e44', 6, k => k.arc(0, 0, 10, .3, 4.9)); } else if (kind === 'olive') { line(k, '#33264a', 6, k => k.arc(0, 0, 7, 0, TAU)); } else if (kind === 'pineapple') { poly(k, '#ffc400', -12, 8, 0, -12, 12, 8); line(k, '#d99a10', 2, k => { k.moveTo(-6, 4); k.lineTo(4, -2); }); } else { dot(k, 0, 0, 7, '#2f9e44', 13); line(k, '#8fdc6a', 2, k => { k.moveTo(0, -11); k.lineTo(0, 11); }); } k.restore(); };
+  const pizza = (x, y, z, cooked, cuts = 0) => { g.save(); g.translate(x, y); g.scale(z, z); g.translate(-cx, -cy); blob(g, cooked ? '#c9883f' : '#efd3a0', 1); blob(g, cooked ? '#e8ad5c' : '#f8e4bb', .88);
+    if (ph !== 'dough' && (lvl() < 2 || dabs.every(Boolean))) blob(g, cooked ? '#c8432f' : '#e0503c', .8); else DABS.forEach(([a, b], i) => { if (dabs[i]) dot(g, cx + a * R, cy + b * R, R * .22, cooked ? '#c8432f' : '#e0503c'); });
+    for (const [k, a, b] of on) topping(g, KINDS[k][0], cx + a * R, cy + b * R, Math.max(.8, R / 115));
+    for (let i = 0; i < 3; i++) { const u = clamp(cuts * 3 - i, 0, 1); if (u) { const a = i * 1.047 + .5, dx = Math.cos(a) * R, dy = Math.sin(a) * R; line(g, '#fff6e0', 6, g => { g.moveTo(cx - dx, cy - dy); g.lineTo(cx - dx + dx * 2 * u, cy - dy + dy * 2 * u); }); } } g.restore(); };
+  const person = (x, y, z, grown, facing) => { g.save(); g.translate(x, y); g.scale(z * (facing || 1), z); dot(g, 0, 2, 34, '#0002', 8); box(g, -16, -34, 13, 36, 5, '#3a3a52'); box(g, 3, -34, 13, 36, 5, '#3a3a52'); box(g, -25, -92, 50, 62, 18, grown ? '#2f80ed' : '#4cb944'); box(g, -17, -76, 34, 48, 9, grown ? '#fff' : '#ffd23f'); box(g, -34, -86, 12, 44, 6, '#c98a5c'); box(g, 22, -86, 12, 44, 6, '#c98a5c'); dot(g, 0, -114, 25, '#c98a5c'); dot(g, 0, -126, 23, '#4a2a18', 14); [-8, 9].forEach(q => dot(g, q, -112, 3, INK)); line(g, INK, 2.5, g => g.arc(1, -106, 8, .4, 2.7)); if (grown) { box(g, -20, -154, 40, 24, 6, '#fff'); [-14, 0, 14].forEach(q => dot(g, q, -156, 12, '#fff')); box(g, -20, -136, 40, 6, 2, '#dfe5f0'); } g.restore(); };
+  const bubble = (x, y, words, tail) => { g.font = '700 21px Fredoka,sans-serif'; g.textAlign = 'center'; const w = Math.max(...words.map(s => g.measureText(s).width)) + 28, h = words.length * 25 + 18, mx = clamp(x, w / 2 + 8, W - w / 2 - 8), top = Math.max(6, y - h); poly(g, '#fff', tail - 11, top + h - 2, tail + 11, top + h - 2, tail, top + h + 14); box(g, mx - w / 2, top, w, h, 16, '#fff'); g.fillStyle = INK; words.forEach((s, i) => g.fillText(s, mx, top + 30 + i * 25)); };
+  const oven = (x, y, open) => { box(g, x - 126, y - 96, 252, 200, 20, '#8f9bb3'); box(g, x - 120, y - 100, 240, 194, 18, '#dfe5f0'); [-80, -40, 40, 80].forEach(q => dot(g, x + q, y - 76, 10, '#6b3fa0')); box(g, x - 100, y - 54, 200, 132, 12, open ? '#3a2a22' : '#2b1d3a'); line(g, '#ff8a1f', 6, g => { g.moveTo(x - 80, y + 64); g.lineTo(x + 80, y + 64); }); };
+  // what each phase asks for, and the button it shows
+  const buttonsFor = () => { if (ph === 'top') buttons(['pdone', 'All done', () => { if (job === JOBS.pizza && ph === 'top') go('oven'); }]); else if (ph === 'dough' && e.every(v => !v)) buttons(['pwash', 'Wash your hands first', () => washFirst()]); else buttons(); };
+  const go = p => { ph = p; t = 0; held = -1; said = {}; buttonsFor(); if (HINT[p]) say(HINT[p]); else $('jhint').hidden = true; if (p === 'dough' || p === 'sauce' || p === 'top' || p === 'oven' || p === 'bake') voice([VOICE[p]], 1); };
+  const stretched = () => { if (e.every(v => v >= .92)) { e = e.map(() => 1); chime([523, 659, 784]); burst(cx, cy, 12, GOLD); go(lvl() === 2 ? 'sauce' : 'top'); } };
+  const started1 = () => { if (!$('jb').hidden && ph === 'dough') buttons(); };
+  const add = (k, x, y) => { if (on.length >= MOST) return; on.push([k, r2((x - cx) / R), r2((y - cy) / R)]); beep(520 + k * 60, 0, .1, .12, 700); };
+  const toggle = k => { if (on.some(o => o[0] === k)) { on = on.filter(o => o[0] !== k); beep(300, 0, .12, .1, 200); return; } for (let i = 0; i < 6; i++) { const a = i * 1.047 + k * .9, r = i % 2 ? .62 : .34; add(k, cx + Math.cos(a) * r * R, cy + Math.sin(a) * r * R); } };
+  // one safety word: the grown-up, then the cat
+  const safety = () => { const key = ph === 'bake' ? 'behind' : ph === 'hot' ? 'hot' : 'sharp', s = SAFE[key]; if (t >= s.at && !said.g) { said.g = 1; voice([s.g], 1); } if (t >= s.at + AFTER[key] && !said.c) { said.c = 1; voice([s.c], 1); } };
+  return { name: 'Make a pizza', get hint() { return ph === 'bake' ? 'Mmm, it’s baking.' : HINT[ph] || ''; }, get voice() { return VOICE[ph]; }, done: 'Yummy pizza! You made that!', dv: 'dpiz',
+    start() { cam.x = cam.y = 0; ph = 'dough'; e = [0, 0, 0, 0, 0, 0]; dabs = DABS.map(() => 0); on = []; t = 0; held = -1; said = {}; px = py = 0; place(); buttonsFor(); },
+    pack: () => ph === 'dough' && e.every(v => !v) ? null : { ph: ph === 'hot' || ph === 'slice' ? 'bake' : ph, e: e.map(r2), s: [...dabs], t: on.map(o => [...o]) },
+    revive(o) {
+      if (!PHASES.includes(o.ph) || o.ph === 'sauce' && lvl() < 2 || !Array.isArray(o.e) || o.e.length !== 6 || !o.e.every(v => num(v, 0, 1)) || !Array.isArray(o.s) || o.s.length !== DABS.length || !o.s.every(v => v === 0 || v === 1)) return false;
+      if (!Array.isArray(o.t) || o.t.length > MOST || !o.t.every(q => Array.isArray(q) && q.length === 3 && Number.isInteger(q[0]) && q[0] >= 0 && q[0] < kinds().length && num(q[1], -1, 1) && num(q[2], -1, 1))) return false;
+      if (o.ph !== 'dough' && !o.e.every(v => v === 1)) return false;
+      ph = o.ph; e = [...o.e]; dabs = [...o.s]; on = o.t.map(q => [...q]); t = 0; said = {}; place(); buttonsFor(); return true;
+    },
+    left: () => ({ dough: 'You were stretching the dough.', sauce: 'You were spreading the sauce.', top: 'You were adding toppings.', oven: 'It’s ready for the oven.', bake: 'It was in the oven.' })[ph],
+    down() {
+      idle = 0; px = ptr.x; py = ptr.y;
+      if (ph === 'dough') { if (!lvl()) { if (near2(ptr.x, ptr.y, [cx, cy], R + 20)) { e = e.map(v => Math.min(1, v + .34)); started1(); beep(300 + e[0] * 300, 0, .15, .12, 500); stretched(); } ptr.on = false; } else if (lvl() === 2) { held = [0, 1, 2, 3, 4, 5].find(i => e[i] < .92 && near2(ptr.x, ptr.y, edge(i), 46)) ?? -1; } else held = near2(ptr.x, ptr.y, [cx, cy], R + 30) ? 0 : -1; return; }
+      if (ph === 'top') { const i = tray().findIndex(p => near2(ptr.x, ptr.y, p, 42)); if (!lvl()) { if (i >= 0) toggle(i); ptr.on = false; } else held = i; return; }
+      if (ph === 'oven') { const [x, y] = chef(); if (near2(ptr.x, ptr.y, [x, y - 80], 90)) { beep(600, 0, .2, .14, 900); go('bake'); } ptr.on = false; }
+    },
+    up() { if (ph === 'top' && held >= 0 && lvl() && near2(px, py, [cx, cy], R - 6)) add(held, px, py); held = -1; },
+    frame(dt) {
+      if (LONG[ph]) { t += dt; idle = 0; safety(); if (t >= LONG[ph]) { if (ph === 'bake') go('hot'); else if (ph === 'hot') go('slice'); else finish(); } return; }
+      if (!ptr.on) return;
+      const y = ptr.y - (ph === 'dough' ? 0 : lift() * .5);
+      if (ph === 'dough' && lvl() && held >= 0) { idle = 0; if (lvl() === 2) { const v = (Math.hypot(ptr.x - cx, ptr.y - cy) - R * .5) / (R * .5); e[held] = clamp(Math.max(e[held], v), 0, 1); } else { const out = Math.hypot(ptr.x - cx, ptr.y - cy) - Math.hypot(px - cx, py - cy); if (out > 0) e = e.map(v => Math.min(1, v + out / (R * 1.8))); } if (e.some(v => v)) started1(); px = ptr.x; py = ptr.y; stretched(); }
+      else if (ph === 'sauce') { idle = 0; DABS.forEach(([a, b], i) => { if (!dabs[i] && near2(ptr.x, y, [cx + a * R, cy + b * R], R * .24)) { dabs[i] = 1; beep(rnd(250, 350), 0, .06, .06); } }); if (dabs.every(Boolean)) { chime([523, 659, 784]); go('top'); } }
+      else if (ph === 'top' && held >= 0) { idle = 0; px = ptr.x; py = y; }
+    },
+    draw() {
+      tiles('#f6d9a8', '#fbe8c4');
+      if (LONG[ph]) {
+        const ox = wide ? W * .42 : W * .4, oy = wide ? 190 : H * .34, gx = ox + 168, floor = wide ? H - 24 : Math.min(H - 70, oy + 300), out = ph !== 'bake';
+        oven(ox, oy, out);
+        if (!out) { pizza(ox, oy + 12, 60 / R, t > 3.5); line(g, '#ffffff55', 5, g => { g.moveTo(ox - 90, oy - 40); g.lineTo(ox - 50, oy - 48); }); }
+        // the grown-up walks behind the child, who is helping
+        const walking = ph === 'bake' && t > 2.4, x = walking ? Math.max(wide ? 120 : 70, gx - (t - 2.4) * 74) : ph === 'bake' ? gx : Math.min(W - 52, gx);
+        if (ph === 'bake') { person(x, floor - 66, .92, true, -1); person(wide ? ox : W * .46, floor, .8, false); } else person(x, floor - 40, .92, true, -1);
+        if (ph === 'hot') { pizza(ox, oy + 156, 84 / R, true); [-30, 0, 30].forEach(q => line(g, '#fff', 4, g => { g.moveTo(ox + q, oy + 92); g.quadraticCurveTo(ox + q - 10, oy + 78, ox + q, oy + 66); g.quadraticCurveTo(ox + q + 10, oy + 56, ox + q, oy + 46); })); }
+        if (ph === 'slice') { const u = clamp((t - 3) / 2.6, 0, 1); pizza(ox, oy + 156, 96 / R, true, u); if (u && u < 1) { g.save(); g.translate(ox + 96 - u * 192 * .7, oy + 130 + u * 50); g.rotate(.6); box(g, -4, -52, 9, 38, 4, '#8a4f2a'); dot(g, 0, 0, 19, '#dfe5f0'); dot(g, 0, 0, 4, '#8f9bb3'); g.restore(); } }
+        cat(g, 46, H - 22, T, '');
+        const key = ph === 'bake' ? 'behind' : ph === 'hot' ? 'hot' : 'sharp', s = SAFE[key], u = t - s.at;
+        if (u >= 0 && u < AFTER[key] + 1.2) bubble(x, floor - (ph === 'bake' ? 66 : 40) - 170, s.words, clamp(x, 30, W - 30));
+        if (u >= AFTER[key]) bubble(120, H - 96, s.words, 52);
+        return;
+      }
+      box(g, cx - R - 30, cy - R - 24, R * 2 + 60, R * 2 + 48, 26, '#b9743f'); dot(g, cx, cy, R + 14, '#8f9bb3'); dot(g, cx, cy, R + 9, '#c9d2e3');
+      pizza(cx, cy, 1, false);
+      const [hx, hy] = chef(); person(hx, hy, ph === 'oven' ? 1 : .8, true);
+      if (ph === 'oven') { ring([hx, hy - 80], 88); }
+      if (ph === 'dough') { if (lvl() === 2) { dot(g, cx, cy, 4, '#c9883f'); g.setLineDash([10, 10]); line(g, '#6b3fa0', 3, g => g.arc(cx, cy, R, 0, TAU)); g.setLineDash([]); [0, 1, 2, 3, 4, 5].forEach(i => { if (e[i] < .92) { dot(g, ...edge(i), 15, '#ffd23f'); dot(g, ...edge(i), 7, '#fff'); } }); } else ring([cx, cy], reach(0) + 12); }
+      if (ph === 'sauce') DABS.forEach(([a, b], i) => { if (!dabs[i]) line(g, '#ffd23f', 3, g => g.arc(cx + a * R, cy + b * R, 9, 0, TAU)); });
+      if (ph === 'top') tray().forEach(([x, y], i) => { const used = !lvl() && on.some(o => o[0] === i); box(g, x - 38, y - 38, 76, 76, 16, used ? '#ffd23f' : '#fff'); topping(g, KINDS[i][0], x, y - 9, 1.25); g.fillStyle = INK; g.font = '700 14px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText(KINDS[i][1], x, y + 30); });
+      if (ph === 'top' && held >= 0 && lvl()) topping(g, KINDS[held][0], px, py, 1.6);
+    },
+    progress: () => ph === 'dough' ? e.reduce((a, b) => a + b) / 36 : ph === 'sauce' ? (1 + dabs.filter(Boolean).length / DABS.length) / 6 : ph === 'top' ? .34 : ph === 'oven' ? .5 : ph === 'bake' ? .5 + t / 35 : ph === 'hot' ? .7 + t / 35 : .85 + t / 45,
+    status: () => ({ dough: 'Dough', sauce: 'Sauce', top: 'Toppings', oven: 'Oven time', bake: 'Baking', hot: 'Hot!', slice: 'Slicing' })[ph],
+    bot: () => {
+      if (ph === 'dough') { if (!lvl()) return { tapAt: [cx, cy] }; if (lvl() === 2) { const i = e.findIndex(v => v < .92); return { drag: [edge(i), edge(i, R * 1.1)] }; } return { drag: [[cx, cy], [cx + R, cy]] }; }
+      if (ph === 'sauce') { const i = dabs.indexOf(0), p = [cx + DABS[i][0] * R, cy + DABS[i][1] * R + lift() * .5]; return { drag: [p, [p[0] + 1, p[1]]] }; }
+      if (ph === 'top') return on.length ? { tap: '#jb [data-b=pdone]' } : lvl() ? { drag: [tray()[0], [cx, cy + lift() * .5]] } : { tapAt: tray()[0] };
+      if (ph === 'oven') { const [x, y] = chef(); return { tapAt: [x, y - 80] }; }
+      return { rest: 1 };
+    },
+    spots: () => ({ ph, e, dabs, on, at: [cx, cy], R, tray: tray(), chef: chef(), said }),
+    pic: k => { k.fillStyle = '#fbe8c4'; k.fillRect(0, 0, 200, 200); dot(k, 100, 108, 82, '#c9d2e3'); dot(k, 100, 108, 72, '#c9883f'); dot(k, 100, 108, 62, '#e8ad5c'); dot(k, 100, 108, 56, '#e0503c'); [['cheese', 72, 90], ['tomato', 112, 78], ['shroom', 132, 118], ['pepper', 90, 132], ['basil', 104, 108], ['cheese', 120, 142], ['tomato', 66, 118]].forEach(([n, x, y]) => topping(k, n, x, y, 1.3)); } };
+})();
+
 /* ---------- opening, finishing and leaving ---------- */
 const buttons = (...l) => { const e = $('jb'); e.innerHTML = l.map(b => `<button type="button" data-b="${b[0]}">${b[1]}</button>`).join(''); e.hidden = !l.length; e.onclick = ev => { const b = ev.target.closest('button'); if (b) l.find(q => q[0] === b.dataset.b)[2](); }; };
 const size = () => { const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return false; cv.width = w * d; cv.height = h * d; if (w < h * 1.05) { W = 400; H = Math.round(400 * h / w); } else { H = 470; W = Math.round(470 * w / h); } S = cv.width / W; return true; };
 let started = false;
 const begin = (o, quiet) => { size(); sparks = []; ended = false; started = false; idle = 0; ptr.on = false; buttons(); $('jend').hidden = true; job.start(o); if (o && !job.revive(o)) { wip.drop(key); job.start(); } if (!quiet) say(job.hint); bar(); };
-const open = k => { key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; const o = job.pack && wip.get(key); let back = false; try { begin(o); back = !!(o && job.pack()); } catch { wip.drop(key); begin(); }
+const open = k => { if (k !== 'hands') toPizza = false; key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; const o = job.pack && wip.get(key); let back = false; try { begin(o); back = !!(o && job.pack()); } catch { wip.drop(key); begin(); }
   if (!back) { if (job.ask) { $('jhint').hidden = true; frame(.001); job.ask(fromScratch); } else voice([job.voice]); return; } $('jhint').hidden = true; frame(.001); holdOn('Keep going?', job.left(), [['Keep going', () => voice([job.voice])], ['Start over', again]]); voice(['cont']); };
 // what's done so far is kept every few seconds, and when someone leaves
 const stash = () => { note(); if (!job || ended || !job.pack) return; const o = job.pack(); if (o) wip.set(key, o); };
@@ -783,10 +881,13 @@ const pause = () => { if (!job || !$('hold').hidden) return; if (ended) { leave(
 const away = () => { if (job && !ended && started) pause(); else stash(); };
 const MESSY = ['mow', 'rake', 'car', 'plants', 'dishes', 'pet'];
 // what is offered when a chore ends: the button’s words, the chore, and the spoken line
-const nextUp = () => key === 'laundry' ? ['Fold the laundry', 'fold', 'foffer'] : MESSY.includes(key) ? ['Wash your hands', 'hands', 'hoffer'] : null;
+// washing up from the pizza leads back to it
+let toPizza = false;
+const washFirst = () => { toPizza = true; api.look(); hum(false); open('hands'); };
+const nextUp = () => key === 'hands' && toPizza ? ['Make a pizza', 'pizza'] : key === 'laundry' ? ['Fold the laundry', 'fold', 'foffer'] : MESSY.includes(key) ? ['Wash your hands', 'hands', 'hoffer'] : null;
 const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); played(job.name + (job.racing ? ', racing' : '') + ' (finished)'); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([].concat(job.dv)); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
-  const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); const n = nextUp(); $('jh').hidden = !n; if (n) { $('jh').textContent = n[0]; voice([n[2]], 1); } $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
-const leave = () => { stash(); hum(false); if (ended) api.look(); job = null; $('job').hidden = true; onExit(); };
+  const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); const n = nextUp(); $('jh').hidden = !n; if (n) { $('jh').textContent = n[0]; if (n[2]) voice([n[2]], 1); } $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
+const leave = () => { toPizza = false; stash(); hum(false); if (ended) api.look(); job = null; $('job').hidden = true; onExit(); };
 const bar = () => { if (!job) return; const p = clamp(job.progress(), 0, 1); $('jf').style.width = p * 100 + '%'; $('jf').style.background = job.low && p < .25 ? '#f0433a' : ''; const s = job.status(); if ($('jp').textContent !== s) $('jp').textContent = s; };
 $('jx').onclick = pause; $('jd').onclick = leave; $('ja').onclick = again;
 // the next thing is one tap away, and never has to be taken
@@ -815,17 +916,18 @@ const PIC = {
   dishes: k => { k.fillStyle = '#fff3d6'; k.fillRect(0, 0, 200, 200); box(k, 14, 34, 172, 160, 16, '#aab4c8'); box(k, 18, 38, 164, 150, 13, '#dfe5f0'); box(k, 26, 46, 148, 106, 9, '#8c98b0'); JOBS.dishes.pic(k); line(k, '#fff', 4, k => { k.moveTo(32, 140); k.lineTo(168, 140); for (let i = 0; i < 6; i++) { k.moveTo(32 + i * 27.2, 140); k.lineTo(32 + i * 27.2, 118); } }); box(k, 46, 158, 40, 22, 6, '#7d89a3'); dot(k, 142, 169, 13, '#2fae5a'); poly(k, '#fff', 138, 162, 149, 169, 138, 176); [[24, 24], [56, 14], [92, 24], [132, 12], [170, 24]].forEach((p, i) => { dot(k, p[0], p[1], 12 - i % 2 * 4, '#54b3e8'); dot(k, p[0], p[1], 10 - i % 2 * 4, '#dff3fc'); }); },
   plants: k => { k.fillStyle = '#cdeaf7'; k.fillRect(0, 0, 200, 200); box(k, -5, 166, 210, 40, 0, '#e2a867'); k.fillStyle = '#c98a4f'; k.fillRect(0, 180, 200, 6); [['daisy', 62, 1.02, 2, 1], ['tulip', 150, .8, .4, 5]].forEach(([kind, x, s, w, i]) => { k.save(); k.translate(x, 172); k.scale(s, s); JOBS.plants.pic(k, { kind, need: 2, w }, i); k.restore(); }); k.save(); k.translate(154, 42); k.scale(.95, .95); JOBS.plants.can(k, -.45, .7); k.restore(); [[92, 62], [86, 80], [96, 92]].forEach(p => dot(k, p[0], p[1], 4, '#2f9be8', 6)); },
   hands: k => { k.fillStyle = '#d9f0f7'; k.fillRect(0, 0, 200, 200); JOBS.hands.pic(k); },
+  pizza: k => JOBS.pizza.pic(k),
   bed: k => JOBS.bed.pic(k),
   fold: k => JOBS.fold.pic(k),
   pet: k => { k.fillStyle = '#fff3d6'; k.fillRect(0, 0, 200, 200); JOBS.pet.pic(k); },
   car: k => { k.fillStyle = '#a5e3ff'; k.fillRect(0, 0, 200, 200); k.fillStyle = '#c9ccd8'; k.fillRect(0, 128, 200, 72); const [, a, b] = SKINS[save.skin]; box(k, 14, 84, 172, 58, 18, b); box(k, 14, 80, 172, 52, 18, a); poly(k, a, 48, 84, 70, 46, 134, 46, 156, 84); poly(k, '#c8f0ff', 60, 82, 76, 54, 98, 54, 98, 82); poly(k, '#c8f0ff', 106, 82, 106, 54, 128, 54, 144, 82); [54, 146].forEach(x => { dot(k, x, 142, 20, INK); dot(k, x, 142, 9, '#cfd6e6'); }); [[30, 78], [52, 66], [80, 100], [104, 92], [128, 106], [66, 90], [40, 100], [150, 96]].forEach((p, i) => { dot(k, p[0], p[1], 14 - i % 3 * 3, '#dff3fc'); dot(k, p[0] - 1, p[1] - 1, 12 - i % 3 * 3, '#fff'); }); box(k, 98, 30, 52, 34, 11, '#d99a10'); box(k, 98, 27, 50, 33, 11, '#ffd23f'); } };
 // the chores are in four groups, so each screen fits without scrolling
-const GROUPS = [['fun', 'Adventures', 'ride', ['house', 'endless', 'ride']], ['out', 'Outside', 'mow', ['mow', 'rake', 'car', 'snow']], ['home', 'Home', 'laundry', ['laundry', 'fold', 'plants', 'bed']], ['care', 'Kitchen and care', 'dishes', ['dishes', 'hands', 'pet']]];
+const GROUPS = [['fun', 'Adventures', 'ride', ['house', 'endless', 'ride']], ['out', 'Outside', 'mow', ['mow', 'rake', 'car', 'snow']], ['home', 'Home', 'laundry', ['laundry', 'fold', 'plants', 'bed']], ['care', 'Kitchen and care', 'dishes', ['dishes', 'hands', 'pet', 'pizza']]];
 let group = null;
 const menu = () => { const e = $('jl'), g0 = GROUPS.find(q => q[0] === group), tile = (attr, pic, name) => `<button type="button" ${attr}><canvas width="200" height="200" data-pic="${pic}"></canvas>${name}</button>`;
   e.classList.toggle('groups', !g0); e.innerHTML = g0 ? g0[3].map(k => tile(`data-j="${k}"`, k, JOBS[k].name)).join('') : GROUPS.map(([id, name, pic]) => tile(`data-g="${id}"`, pic, name)).join('');
   e.querySelectorAll('canvas').forEach(c => PIC[c.dataset.pic](c.getContext('2d'))); $('jup').hidden = !g0;
-  $('jbest').textContent = group === 'fun' && save.far ? `Your best in the Endless room is ${save.far} feet.` : g0 ? `${g0[1]}. Each job wins a star.` : 'Pick a kind of job. Levels change these too.'; };
+  $('jbest').textContent = group === 'fun' && save.far ? `Your best in the Endless room is ${save.far} feet.` : g0 ? `${g0[1]}: win a star!` : 'Pick a kind of job. Levels change these too.'; };
 // back to the four groups. False when they're already showing
 const top = () => { if (!group) return false; group = null; menu(); return true; };
 $('jup').onclick = top;
