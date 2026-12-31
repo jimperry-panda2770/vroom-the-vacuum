@@ -7,6 +7,17 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.14.0] - 2026-12-31
+
+### Added
+- Two chores in `chores.js`: `bed` (Make the bed) and `fold` (Fold the laundry). Each wins a star, follows the three levels, and keeps its place.
+- A Fold the laundry button after Sort the laundry.
+- `voice5.mp3`, with twelve spoken lines, listed in `VO5`. `VOICE_NO` stays 1.
+
+### Saved data
+- `jobs` in `vroom1` can hold `bed` and `fold`, and `take()` lets them in. `vroom-wip` can hold an unfinished one of each. Nothing else changed.
+- Older versions leave out the two new counts. The stars won stay.
+
 ## [1.13.0] - 2026-12-31
 
 ### Added
