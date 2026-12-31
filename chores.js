@@ -1,5 +1,5 @@
 'use strict';
-/* More chores and adventures: the whole house, the endless room, the obstacle course, the lawn, the leaves, the laundry, the car, the snow, the dishes and the plants.
+/* More chores and adventures: the whole house, the endless room, the obstacle course, the lawn, the leaves, the laundry, the car, the snow, the dishes, the plants, washing hands and feeding the cat.
    game.js calls Chores(api) once, with its drawing helpers, sounds and saved progress. Each job is one object:
    { hint, voice, start(), frame(dt), draw(g), down(), move(), up(), progress(), status() }. Nobody can lose any of them. */
 self.Chores = api => {
@@ -532,6 +532,116 @@ JOBS.plants = (() => {
     bot: () => { const p = l.find(o => o.wet > 0); if (p) return { drag: [[p.x - 24, p.y + 8], [p.x + 40, p.y + 8]] }; const o = l.find(o => o.w < o.need); return !o ? { rest: 1 } : lev < .01 || fill ? { sx: tap[0], sy: tap[1] + 40 } : { sx: o.x, sy: o.y - 60 }; }, spots: () => ({ l, tap, lev, tool }), pic: (k, o, i) => drawPlant(k, o, i), can: canPic };
 })();
 
+/* ---------- washing hands and feeding the cat: what they share ---------- */
+const near2 = (x, y, p, r) => Math.hypot(x - p[0], y - p[1]) < r;
+const ring = (p, r) => { g.setLineDash([11, 9]); line(g, '#ffd23f', 6, g => g.arc(p[0], p[1], r + (calm ? 0 : Math.sin(T * 5) * 4), 0, TAU)); g.setLineDash([]); };
+const tiles = (a, b) => { g.fillStyle = a; g.fillRect(0, 0, W, H); for (let q = 0; q < H; q += 46) for (let p = (q / 46 % 2) * -23; p < W; p += 46) box(g, p + 2, q + 2, 42, 42, 5, b); };
+const num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
+/* ---------- wash your hands ---------- */
+JOBS.hands = (() => {
+  const SKIN = '#e0a06f', EDGE = '#b9774c', STEPS = ['water', 'soap', 'scrub', 'rinse', 'dry'];
+  // where the soap hides, on one hand with its thumb on the right. The other hand is its mirror image
+  const SPOTS = [[], [[[0, 26], [-6, -48], [52, -6]]], [[[0, 26], [-6, -48], [52, -6]], [[-17, -10], [2, -12], [21, -10], [-20, 34]]]];
+  const HINT = { water: 'Turn on the water!', soap: 'Now get some soap!', scrub: 'Scrub, scrub!', rinse: 'Rinse off the bubbles!', dry: 'Dry your hands!' }, VOICE = { water: 'jhands', soap: 'hsoap', scrub: 'hscrub', rinse: 'hrinse', dry: 'hdry' };
+  let ph, side, spots, taps, run, held, px, py, wide, cx, cy, tap, pump, towel, bubbles;
+  const place = () => { wide = W > H * 1.05; cx = W / 2; cy = wide ? H * .62 : H * .52; tap = [cx, wide ? 92 : H * .2]; pump = wide ? [cx - 260, H * .6] : [76, H - 92]; towel = wide ? [cx + 260, H * .55] : [W - 84, H - 104]; };
+  const hands = () => [[cx - 76, 1], [cx + 76, -1]];
+  const lay = () => { spots = []; const s = SPOTS[lvl()][side]; if (s) for (const [hx, m] of hands()) for (const [a, b] of s) spots.push({ x: hx + a * m, y: cy + b, v: 0 }); };
+  const go = p => { ph = p; held = false; run = 0; taps = 0; if (p === 'scrub') { side = 0; lay(); } if (p === 'rinse' || p === 'dry') spots = []; px = cx; py = cy; say(HINT[p]); voice([VOICE[p]], 1); };
+  const nextSide = () => { side = 1; lay(); taps = 0; say('Now the backs of your hands!'); voice(['hback'], 1); };
+  const done1 = () => { chime([523, 659, 784]); burst(cx, cy - 20, 14, GOLD); };
+  const scrubbed = () => { if (lvl() === 2 && side === 0) { done1(); nextSide(); } else { done1(); go('rinse'); } };
+  const hand = (x, m, back) => { g.save(); g.translate(x, cy); g.scale(m, 1); box(g, -30, 40, 60, 110, 24, '#2f80ed'); [[-36, -56], [-17, -66], [2, -64], [21, -52]].forEach(([a, b]) => { box(g, a - 2, b - 2, 20, 74, 10, EDGE); box(g, a, b, 16, 70, 8, SKIN); if (back) box(g, a + 3, b + 4, 10, 13, 5, '#ffe0d0'); });
+    g.save(); g.translate(34, 14); g.rotate(.75); box(g, -12, -46, 24, 62, 12, EDGE); box(g, -10, -44, 20, 58, 10, SKIN); if (back) box(g, -6, -40, 12, 13, 5, '#ffe0d0'); g.restore(); box(g, -40, -10, 80, 70, 26, EDGE); box(g, -38, -8, 76, 66, 24, SKIN); g.restore(); };
+  return { name: 'Wash your hands', get hint() { return HINT[ph]; }, get voice() { return VOICE[ph]; }, done: 'Clean hands! Great job!', dv: 'dhands',
+    start() { cam.x = cam.y = 0; place(); ph = 'water'; side = 0; spots = []; taps = run = bubbles = 0; held = false; px = cx; py = cy; },
+    pack: () => ph === 'water' ? null : { ph, side, v: spots.map(p => r2(p.v)), t: taps },
+    revive(o) { if (!STEPS.includes(o.ph) || o.ph === 'water' || ![0, 1].includes(o.side) || o.side && lvl() < 2 || !num(o.t, 0, 12)) return false; ph = o.ph; side = o.side; spots = []; if (ph === 'scrub') { lay(); if (o.v.length !== spots.length || !o.v.every(v => num(v, 0, 1))) return false; spots.forEach((p, i) => { p.v = o.v[i]; }); } taps = o.t; bubbles = ph === 'scrub' || ph === 'rinse' ? 1 : 0; return true; },
+    left: () => ({ soap: 'The water is on.', scrub: 'You were scrubbing.', rinse: 'Time to rinse.', dry: 'Almost dry!' })[ph],
+    down() {
+      idle = 0;
+      if (ph === 'water') { if (near2(ptr.x, ptr.y, tap, 85)) { beep(500, 0, .3, .12, 800); go('soap'); } ptr.on = false; return; }
+      if (ph === 'soap') { if (near2(ptr.x, ptr.y, pump, 70)) { if (!lvl()) { bubbles = 1; beep(700, 0, .2, .12, 300); go('scrub'); ptr.on = false; } else { held = true; px = ptr.x; py = ptr.y; } } return; }
+      if (ph === 'scrub') { px = ptr.x; py = ptr.y; if (!lvl() && near2(ptr.x, ptr.y, [cx, cy], 190)) { taps++; beep(400 + taps * 60, 0, .1, .12, 700); burst(ptr.x, ptr.y, 5, ['#fff', '#a5e3ff']); ptr.on = false; if (taps >= 6) scrubbed(); } return; }
+      if (ph === 'rinse') { if (!run && near2(ptr.x, ptr.y, tap, 85)) { run = .001; beep(500, 0, .3, .12, 800); } ptr.on = false; return; }
+      if (ph === 'dry' && near2(ptr.x, ptr.y, towel, 80)) { if (!lvl()) { taps++; run = .45; beep(300 + taps * 90, 0, .12, .1); burst(cx, cy, 6, GOLD); ptr.on = false; if (taps >= 3 && !ended) finish(); } else { held = true; px = ptr.x; py = ptr.y; } }
+    },
+    up() { if (held && ph === 'soap') { if (near2(px, py, [cx, cy], 150)) { bubbles = 1; beep(700, 0, .2, .12, 300); go('scrub'); } } held = false; },
+    frame(dt) {
+      const y = ptr.y - lift() * .4;
+      if (held && ptr.on) { idle = 0; const d = Math.hypot(ptr.x - px, y - py); px = ptr.x; py = y; if (ph === 'dry' && near2(px, py, [cx, cy], 150)) { taps = Math.min(12, taps + d / 70); if (taps >= 12 && !ended) finish(); } }
+      else if (ph === 'scrub' && lvl() && ptr.on) { const d = Math.hypot(ptr.x - px, y - py); if (d > .5) { idle = 0; for (const p of spots) if (p.v < 1 && near2(ptr.x, y, [p.x, p.y], 38)) { p.v = Math.min(1, p.v + d / 90); if (p.v >= 1) { beep(rnd(600, 900), 0, .1, .12, 1100); burst(p.x, p.y, 6, ['#fff', '#a5e3ff']); } } if (Math.random() < .25) sparks.push({ k: 'bub', x: ptr.x, y, vx: rnd(-20, 20), vy: rnd(-50, -20), g: 0, l: .8, c: '#fff' }); } px = ptr.x; py = y; if (spots.every(p => p.v >= 1)) scrubbed(); }
+      if (ph === 'rinse' && run) { run += dt; if (run > 2) { bubbles = 0; done1(); go('dry'); } else bubbles = Math.max(0, 1 - run / 1.8); }
+      if (ph === 'dry' && run && !lvl()) run = Math.max(0, run - dt);
+      hum(ph === 'rinse' && run > 0);
+    },
+    draw() {
+      tiles('#bfe3ef', '#d9f0f7'); box(g, cx - 185, cy - 30, 370, 190, 60, '#c3cce2'); box(g, cx - 175, cy - 22, 350, 172, 54, '#fff');
+      const [tx, ty] = tap, water = ph === 'soap' || ph === 'scrub' || ph === 'rinse' && run > 0;
+      line(g, '#8f9bb3', 24, g => { g.moveTo(tx + 62, ty + 24); g.lineTo(tx + 62, ty - 22); g.lineTo(tx, ty - 22); g.lineTo(tx, ty); }); line(g, '#c9d2e3', 13, g => { g.moveTo(tx + 62, ty + 22); g.lineTo(tx + 62, ty - 22); g.lineTo(tx, ty - 22); g.lineTo(tx, ty - 2); }); dot(g, tx + 62, ty + 30, 21, '#2f80ed'); dot(g, tx + 62, ty + 30, 8, '#fff');
+      if (water) line(g, '#54b3e8', ph === 'rinse' ? 20 : 8, g => { g.moveTo(tx, ty + 8); g.lineTo(tx, cy - 40); });
+      for (const [hx, m] of hands()) hand(hx, m, side === 1);
+      if (bubbles) { g.globalAlpha = bubbles; const n = ph === 'scrub' && !lvl() ? 4 + taps * 4 : 18; for (let i = 0; i < n; i++) { const x = cx + Math.cos(i * 2.4) * (30 + i * 37 % 100), Y = cy + Math.sin(i * 1.7) * (14 + i * 23 % 48); dot(g, x, Y, 7 + i % 3 * 3, '#ffffffcc'); dot(g, x - 2, Y - 3, 2.5, '#a5e3ff'); } g.globalAlpha = 1; }
+      for (const p of spots) if (p.v < 1) { g.globalAlpha = 1 - p.v * .7; dot(g, p.x, p.y, 11, '#6fae3c'); [-4, 4].forEach(q => dot(g, p.x + q, p.y - 2, 2, INK)); g.globalAlpha = 1; line(g, '#ffd23f', 3, g => g.arc(p.x, p.y, 16, 0, TAU)); }
+      const [sx, sy] = pump; box(g, sx - 30, sy - 24, 60, 72, 16, '#8f63c4'); box(g, sx - 9, sy - 46, 18, 24, 5, '#6b3fa0'); box(g, sx - 6, sy - 54, 34, 11, 5, '#6b3fa0'); dot(g, sx, sy + 12, 13, '#fff'); dot(g, sx - 3, sy + 9, 4, '#a5e3ff');
+      const [ox, oy] = towel; box(g, ox - 52, oy - 62, 104, 12, 6, '#8a4f2a'); box(g, ox - 40, oy - 54, 80, 104, 10, '#f0609a'); g.fillStyle = '#fff8'; g.fillRect(ox - 40, oy + 22, 80, 9);
+      if (held) { if (ph === 'soap') { box(g, px - 22, py - 15, 44, 30, 12, '#c9a6ee'); dot(g, px - 6, py - 4, 6, '#fff9'); } else { box(g, px - 50, py - 32, 100, 66, 12, '#f0609a'); g.fillStyle = '#fff8'; g.fillRect(px - 50, py + 14, 100, 8); } }
+      if (ph === 'dry' && !lvl() && run) { box(g, cx - 130, cy - 40, 260, 90, 20, '#f0609add'); }
+      if (ph === 'water' || ph === 'rinse' && !run) ring(tap, 58); else if (ph === 'soap' && !held) ring(pump, 55); else if (ph === 'dry' && !held) ring(towel, 68); else if (ph === 'scrub' && !lvl()) ring([cx, cy], 150);
+      cat(g, wide ? cx + 370 : 44, wide ? H - 20 : 92, T, ph === 'dry' ? 'happy' : '');
+    },
+    progress: () => { const i = STEPS.indexOf(ph); const part = ph === 'scrub' ? (lvl() ? (side + spots.filter(p => p.v >= 1).length / Math.max(1, spots.length)) / (lvl() === 2 ? 2 : 1) : taps / 6) : ph === 'rinse' ? run / 2 : ph === 'dry' ? taps / (lvl() ? 12 : 3) : 0; return (i + clamp(part, 0, 1)) / 5; },
+    status: () => `Step ${STEPS.indexOf(ph) + 1} of 5`,
+    bot: () => { if (ph === 'water') return { tapAt: tap }; if (ph === 'soap') return lvl() ? { drag: [pump, [cx, cy]] } : { tapAt: pump }; if (ph === 'scrub') { if (!lvl()) return { tapAt: [cx, cy] }; const p = spots.find(p => p.v < 1); return p ? { drag: [[p.x - 30, p.y], [p.x + 30, p.y]] } : { rest: 1 }; } if (ph === 'rinse') return run ? { rest: 1 } : { tapAt: tap }; return lvl() ? { drag: [towel, [cx + (Math.random() < .5 ? -60 : 60), cy]] } : { tapAt: towel }; },
+    spots: () => ({ ph, side, taps, tap, pump, towel, at: [cx, cy], germs: spots }),
+    pic: k => { k.save(); k.translate(100, 112); k.scale(.9, .9); [[-44, 1], [44, -1]].forEach(([x, m]) => { k.save(); k.translate(x, 0); k.scale(m, 1); [-30, -13, 4, 21].forEach(a => box(k, a, -52, 15, 62, 7, SKIN)); box(k, -32, -8, 68, 66, 22, SKIN); k.restore(); }); [[-50, 6], [-8, -18], [36, 12], [8, 30], [-24, 34]].forEach(([x, y], i) => { dot(k, x, y, 14 - i % 3 * 3, '#dff3fc'); dot(k, x - 1, y - 1, 12 - i % 3 * 3, '#fff'); }); k.restore(); line(k, '#8f9bb3', 17, k => { k.moveTo(158, 62); k.lineTo(158, 20); k.lineTo(100, 20); k.lineTo(100, 36); }); line(k, '#54b3e8', 9, k => { k.moveTo(100, 42); k.lineTo(100, 68); }); } };
+})();
+/* ---------- feed the cat ---------- */
+JOBS.pet = (() => {
+  const NEED = () => lvl() + 1, FOODS = ['cake', 'cat', 'choc'], EAT = 5;
+  let ph, sc, wt, held, full, px, py, wob, wide, bag, jug, dish, water, shelf, order, eat, pour;
+  const place = () => { wide = W > H * 1.05; const m = W / 2; bag = wide ? [m - 265, H * .45] : [78, H * .45]; jug = wide ? [m + 265, H * .45] : [W - 78, H * .45]; dish = [wide ? m - 110 : W * .28, H - (wide ? 62 : 96)]; water = [wide ? m + 110 : W * .72, dish[1]]; shelf = order.map((f, i) => [m + (i - 1) * 118, wide ? 88 : H * .17]); };
+  const go = (p, line2, hint) => { ph = p; held = false; full = false; pour = false; say(hint); voice([line2], 1); };
+  const scoopIn = () => { full = false; sc++; beep(500 + sc * 120, 0, .15, .14, 800); burst(dish[0], dish[1] - 16, 7, ['#c98a4f', '#8a5a33']); if (sc >= NEED()) { chime([523, 659, 784]); go('water', 'pwater', 'Fill the water bowl!'); } };
+  const watered = () => { wt = 1; chime([523, 659, 784]); eat = 0; go('eat', 'peat', 'Let’s wait while the cat eats.'); };
+  const food = (k, f, x, y) => { if (f === 'cat') { box(k, x - 30, y - 38, 60, 76, 10, '#2f80ed'); box(k, x - 30, y - 38, 60, 16, 6, '#1f5fb8'); dot(k, x, y + 8, 18, '#fff'); poly(k, '#ff8a1f', x - 11, y + 8, x + 5, y, x + 5, y + 16); poly(k, '#ff8a1f', x + 3, y + 8, x + 13, y + 1, x + 13, y + 15); } else if (f === 'cake') { box(k, x - 32, y - 8, 64, 40, 8, '#f7d9a8'); box(k, x - 32, y - 16, 64, 18, 8, '#f0609a'); dot(k, x, y - 22, 8, '#f0433a'); } else { box(k, x - 24, y - 34, 48, 68, 6, '#6b3a1e'); for (let i = 0; i < 6; i++) box(k, x - 19 + i % 2 * 21, y - 29 + (i >> 1) * 21, 17, 17, 3, '#8a4f2a'); } };
+  const bowl = (x, y, fill, c) => { dot(g, x + 3, y + 22, 58, '#0002', 12); poly(g, c, x - 56, y - 8, x + 56, y - 8, x + 40, y + 26, x - 40, y + 26); dot(g, x, y - 8, 56, '#dfe5f0', 16); dot(g, x, y - 8, 48, '#8c98b0', 11); if (fill > 0) dot(g, x, y - 8, 46 * Math.max(.4, fill), c === '#2f80ed' ? '#54b3e8' : '#a4672f', 10 * Math.max(.4, fill)); };
+  return { name: 'Feed the cat', get hint() { return { pick: 'Find the cat food!', food: 'Scoop the food!', water: 'Fill the water bowl!', eat: 'Let’s wait while the cat eats.' }[ph]; }, get voice() { return { water: 'pwater', eat: 'peat' }[ph] || 'jpet'; }, done: 'A full, happy cat!', dv: 'dpet',
+    start() { cam.x = cam.y = 0; order = mixup([...FOODS]); ph = lvl() === 2 ? 'pick' : 'food'; sc = wt = eat = wob = 0; held = full = pour = false; place(); px = bag[0]; py = bag[1]; },
+    pack: () => ph === 'food' && !sc || ph === 'pick' ? null : { ph, sc, wt: r2(wt) },
+    revive(o) { if (!['food', 'water', 'eat'].includes(o.ph) || !num(o.sc, 0, NEED()) || !num(o.wt, 0, 1) || (o.ph === 'food') !== (o.sc < NEED())) return false; ph = o.ph; sc = o.sc; wt = o.wt; eat = 0; return true; },
+    left: () => ph === 'food' ? `${sc} of ${NEED()} scoops are in.` : ph === 'water' ? 'The food is in. Now the water.' : 'The cat was eating.',
+    down() {
+      idle = 0;
+      if (ph === 'pick') { const i = shelf.findIndex(p => near2(ptr.x, ptr.y, p, 56)); if (i >= 0) { if (order[i] === 'cat') { chime([523, 784]); go('food', 'jpet', 'Scoop the food!'); } else { wob = .7; say('That’s people food. Find the cat food.'); voice(['pwrong'], 1); beep(220, 0, .15, .12, 170); } } ptr.on = false; return; }
+      if (ph === 'food') { if (!lvl()) { if (!full && near2(ptr.x, ptr.y, bag, 75)) { full = true; beep(400, 0, .1, .12, 600); } else if (full && near2(ptr.x, ptr.y, dish, 75)) scoopIn(); ptr.on = false; } else if (near2(ptr.x, ptr.y, bag, 75)) { held = true; full = true; px = ptr.x; py = ptr.y; } return; }
+      if (ph === 'water') { if (!lvl()) { if (near2(ptr.x, ptr.y, jug, 75)) pour = true; ptr.on = false; } else if (near2(ptr.x, ptr.y, jug, 75)) { held = true; px = ptr.x; py = ptr.y; } }
+    },
+    up() { if (held && ph === 'food' && near2(px, py, dish, 85)) scoopIn(); held = false; full = ph === 'food' && !lvl() && full; },
+    frame(dt) {
+      wob = Math.max(0, wob - dt); if (held && ptr.on) { idle = 0; px = clamp(ptr.x, 30, W - 30); py = clamp(ptr.y - lift() * .4, 40, H - 30); }
+      if (ph === 'water') { const over = held && ptr.on && near2(px, py + 40, water, 100); if (over || pour) { idle = 0; wt = Math.min(1, wt + dt / (pour ? 1.6 : 2)); if (Math.random() < .4) sparks.push({ k: 'dirt', x: water[0] + rnd(-12, 12), y: water[1] - 20, vx: rnd(-40, 40), vy: rnd(-60, -10), g: 300, l: .35, c: '#a5e3ff' }); if (wt >= 1) watered(); } hum(over || pour); } else hum(false);
+      if (ph === 'eat' && !ended) { eat += dt; idle = 0; if (eat >= EAT) finish(); }
+    },
+    draw() {
+      tiles('#ffe7b8', '#fff3d6'); g.fillStyle = '#d99c5a'; g.fillRect(0, dish[1] - 4, W, H); g.fillStyle = '#c98a4f'; g.fillRect(0, dish[1] - 10, W, 8);
+      const eating = ph === 'eat', cxp = eating ? dish[0] + (W / 2 - dish[0]) * Math.max(0, 1 - eat * 2) : W / 2, cyp = eating ? dish[1] - 56 + (calm ? 0 : Math.abs(Math.sin(T * 7)) * 8) : dish[1] - (wide ? 96 : 130);
+      g.save(); g.translate(cxp, cyp); g.scale(1.5, 1.5); cat(g, 0, 0, T, eating ? 'happy' : ''); g.restore();
+      if (ph === 'pick') { box(g, shelf[0][0] - 70, shelf[0][1] + 42, 376, 14, 6, '#8a4f2a'); shelf.forEach(([x, y], i) => food(g, order[i], x + (wob && order[i] !== 'cat' ? Math.sin(T * 45) * 7 * wob : 0), y)); }
+      food(g, 'cat', bag[0], bag[1]);
+      const [jx, jy] = jug, moving = held && ph === 'water'; const jugAt = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); line(g, '#1f8277', 10, g => g.arc(30, 0, 18, -1.3, 1.3)); box(g, -28, -36, 58, 74, 14, '#2fb8a8'); poly(g, '#2fb8a8', -28, -36, -44, -42, -28, -18); box(g, -18, -18, 14, 44, 6, '#a5e3ff'); g.restore(); };
+      if (moving) jugAt(px, py, near2(px, py + 40, water, 100) ? -.7 : 0); else if (pour) { jugAt(water[0] + 34, water[1] - 90, -.8); line(g, '#54b3e8', 9, g => { g.moveTo(water[0], water[1] - 86); g.lineTo(water[0], water[1] - 12); }); } else jugAt(jx, jy, 0);
+      bowl(dish[0], dish[1], eating ? (sc / NEED()) * (1 - eat / EAT) : sc / NEED(), '#f0433a'); bowl(water[0], water[1], wt, '#2f80ed');
+      if (full) { const [x, y] = held ? [px, py] : [bag[0] + 34, bag[1] - 52]; box(g, x + 6, y - 6, 52, 13, 6, '#8f9bb3'); dot(g, x, y + 3, 24, '#c9d2e3', 17); dot(g, x, y - 5, 19, '#a4672f', 10); }
+      if (ph === 'pick') { if (idle > 7) ring(shelf[order.indexOf('cat')], 52); } else if (ph === 'food' && !held) ring(full ? dish : bag, 56); else if (ph === 'water' && !held && !pour) ring(jug, 56); else if (ph === 'water' && held) ring(water, 60);
+    },
+    progress: () => ph === 'pick' ? 0 : ph === 'food' ? .4 * sc / NEED() : ph === 'water' ? .4 + .3 * wt : .7 + .3 * eat / EAT,
+    status: () => ph === 'pick' ? 'Pick the food' : ph === 'food' ? `${NEED() - sc} to scoop` : ph === 'water' ? 'Water' : 'Yum!',
+    bot: () => { if (ph === 'pick') return { tapAt: shelf[order.indexOf('cat')] }; if (ph === 'food') return lvl() ? { drag: [bag, dish] } : { tapAt: full ? dish : bag }; if (ph === 'water') { if (!lvl()) return pour ? { rest: 1 } : { tapAt: jug }; return held ? { sx: water[0], sy: water[1] - 40 } : { drag: [jug, [water[0], water[1] - 40]] }; } return { rest: 1 }; },
+    spots: () => ({ ph, sc, wt, bag, jug, dish, water, shelf, order, full }),
+    pic: k => { k.fillStyle = '#d99c5a'; k.fillRect(0, 150, 200, 50); food(k, 'cat', 42, 108); k.save(); k.translate(128, 108); k.scale(1.35, 1.35); cat(k, 0, 0, 1, 'happy'); k.restore(); poly(k, '#f0433a', 76, 156, 180, 156, 164, 186, 92, 186); dot(k, 128, 156, 52, '#dfe5f0', 13); dot(k, 128, 156, 40, '#a4672f', 9); } };
+})();
+
 /* ---------- opening, finishing and leaving ---------- */
 const buttons = (...l) => { const e = $('jb'); e.innerHTML = l.map(b => `<button type="button" data-b="${b[0]}">${b[1]}</button>`).join(''); e.hidden = !l.length; e.onclick = ev => { const b = ev.target.closest('button'); if (b) l.find(q => q[0] === b.dataset.b)[2](); }; };
 const size = () => { const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return false; cv.width = w * d; cv.height = h * d; if (w < h * 1.05) { W = 400; H = Math.round(400 * h / w); } else { H = 470; W = Math.round(470 * w / h); } S = cv.width / W; return true; };
@@ -547,11 +657,14 @@ const again = () => { wip.drop(key); if (key === 'snow') { save.snow = 0; keep()
 const pause = () => { if (!job || !$('hold').hidden) return; if (ended) { leave(); return; } if (ptr.on) { ptr.on = false; job.up?.(); } hum(false); stash(); api.look();
   holdOn('Paused', job.pack ? 'Your place is saved.' : key === 'snow' ? 'Finished parts stay done if you leave.' : 'Take your time. Leaving starts this one over.', [['Keep going', () => {}], ['Start over', () => sure('this chore', again, pause)], ['Leave', leave]], 1); };
 const away = () => { if (job && !ended && started) pause(); else stash(); };
+const MESSY = ['mow', 'rake', 'car', 'plants', 'dishes', 'pet'];
 const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); played(job.name + (job.racing ? ', racing' : '') + ' (finished)'); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([].concat(job.dv)); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
-  const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
+  const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); const wash = MESSY.includes(key); $('jh').hidden = !wash; if (wash) voice(['hoffer'], 1); $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
 const leave = () => { stash(); hum(false); if (ended) api.look(); job = null; $('job').hidden = true; onExit(); };
 const bar = () => { if (!job) return; const p = clamp(job.progress(), 0, 1); $('jf').style.width = p * 100 + '%'; $('jf').style.background = job.low && p < .25 ? '#f0433a' : ''; const s = job.status(); if ($('jp').textContent !== s) $('jp').textContent = s; };
 $('jx').onclick = pause; $('jd').onclick = leave; $('ja').onclick = again;
+// after a messy chore, washing up is one tap away, and never has to be taken
+$('jh').onclick = () => { api.look(); hum(false); open('hands'); };
 const place = e => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * W; ptr.y = (e.clientY - r.top) / r.height * H; ptr.touch = e.pointerType !== 'mouse'; };
 cv.addEventListener('pointerdown', e => { api.audio(); if (!job || ended || ptr.on) return; place(e); ptr.on = true; started = true; ptr.id = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ } $('jhint').hidden = true; job.down?.(); });
 cv.addEventListener('pointermove', e => { if (ptr.on && e.pointerId === ptr.id) place(e); });
@@ -575,8 +688,19 @@ const PIC = {
   snow: k => { k.fillStyle = '#7fb4dc'; k.fillRect(0, 0, 200, 200); dot(k, 100, 210, 150, '#fff', 74); dot(k, 80, 134, 40, '#dcebf7', 35); dot(k, 79, 132, 39, '#fff', 34); dot(k, 80, 82, 27, '#dcebf7'); dot(k, 79, 81, 26, '#fff'); box(k, 54, 50, 52, 8, 3, INK); box(k, 63, 22, 34, 32, 4, INK); box(k, 63, 43, 34, 7, 0, '#f0433a'); [71, 89].forEach(x => dot(k, x, 76, 3.6, INK)); poly(k, '#ff8a1f', 79, 81, 104, 87, 79, 90); [118, 134, 150].forEach(y => dot(k, 80, y, 3.6, INK)); line(k, '#4cb944', 10, k => { k.moveTo(58, 104); k.quadraticCurveTo(80, 113, 102, 104); k.moveTo(94, 108); k.lineTo(100, 132); }); line(k, '#a4552a', 9, k => { k.moveTo(168, 44); k.lineTo(146, 140); }); k.save(); k.translate(142, 154); k.rotate(.22); box(k, -27, -18, 54, 40, 9, SKINS[save.skin][2]); box(k, -27, -18, 54, 32, 9, SKINS[save.skin][1]); k.restore(); [[24, 30], [130, 24], [178, 96], [22, 96], [150, 66], [40, 60]].forEach(p => dot(k, p[0], p[1], 5, '#fff')); },
   dishes: k => { k.fillStyle = '#fff3d6'; k.fillRect(0, 0, 200, 200); box(k, 14, 34, 172, 160, 16, '#aab4c8'); box(k, 18, 38, 164, 150, 13, '#dfe5f0'); box(k, 26, 46, 148, 106, 9, '#8c98b0'); JOBS.dishes.pic(k); line(k, '#fff', 4, k => { k.moveTo(32, 140); k.lineTo(168, 140); for (let i = 0; i < 6; i++) { k.moveTo(32 + i * 27.2, 140); k.lineTo(32 + i * 27.2, 118); } }); box(k, 46, 158, 40, 22, 6, '#7d89a3'); dot(k, 142, 169, 13, '#2fae5a'); poly(k, '#fff', 138, 162, 149, 169, 138, 176); [[24, 24], [56, 14], [92, 24], [132, 12], [170, 24]].forEach((p, i) => { dot(k, p[0], p[1], 12 - i % 2 * 4, '#54b3e8'); dot(k, p[0], p[1], 10 - i % 2 * 4, '#dff3fc'); }); },
   plants: k => { k.fillStyle = '#cdeaf7'; k.fillRect(0, 0, 200, 200); box(k, -5, 166, 210, 40, 0, '#e2a867'); k.fillStyle = '#c98a4f'; k.fillRect(0, 180, 200, 6); [['daisy', 62, 1.02, 2, 1], ['tulip', 150, .8, .4, 5]].forEach(([kind, x, s, w, i]) => { k.save(); k.translate(x, 172); k.scale(s, s); JOBS.plants.pic(k, { kind, need: 2, w }, i); k.restore(); }); k.save(); k.translate(154, 42); k.scale(.95, .95); JOBS.plants.can(k, -.45, .7); k.restore(); [[92, 62], [86, 80], [96, 92]].forEach(p => dot(k, p[0], p[1], 4, '#2f9be8', 6)); },
+  hands: k => { k.fillStyle = '#d9f0f7'; k.fillRect(0, 0, 200, 200); JOBS.hands.pic(k); },
+  pet: k => { k.fillStyle = '#fff3d6'; k.fillRect(0, 0, 200, 200); JOBS.pet.pic(k); },
   car: k => { k.fillStyle = '#a5e3ff'; k.fillRect(0, 0, 200, 200); k.fillStyle = '#c9ccd8'; k.fillRect(0, 128, 200, 72); const [, a, b] = SKINS[save.skin]; box(k, 14, 84, 172, 58, 18, b); box(k, 14, 80, 172, 52, 18, a); poly(k, a, 48, 84, 70, 46, 134, 46, 156, 84); poly(k, '#c8f0ff', 60, 82, 76, 54, 98, 54, 98, 82); poly(k, '#c8f0ff', 106, 82, 106, 54, 128, 54, 144, 82); [54, 146].forEach(x => { dot(k, x, 142, 20, INK); dot(k, x, 142, 9, '#cfd6e6'); }); [[30, 78], [52, 66], [80, 100], [104, 92], [128, 106], [66, 90], [40, 100], [150, 96]].forEach((p, i) => { dot(k, p[0], p[1], 14 - i % 3 * 3, '#dff3fc'); dot(k, p[0] - 1, p[1] - 1, 12 - i % 3 * 3, '#fff'); }); box(k, 98, 30, 52, 34, 11, '#d99a10'); box(k, 98, 27, 50, 33, 11, '#ffd23f'); } };
-const menu = () => { const e = $('jl'); e.innerHTML = Object.entries(JOBS).map(([k, j]) => `<button type="button" data-j="${k}"><canvas width="200" height="200"></canvas>${j.name}</button>`).join(''); e.querySelectorAll('canvas').forEach(c => PIC[c.parentNode.dataset.j](c.getContext('2d'))); $('jbest').textContent = save.far ? `Your best in the Endless room is ${save.far} feet.` : 'Pick a job. Each one wins a star. Levels change these too.'; };
-$('jl').onclick = e => { const b = e.target.closest('button'); if (b) api.launch(() => open(b.dataset.j)); };
-return { frame, menu, open, leave, stash, away, get key() { return key; }, get racing() { return !!(job && job.racing); }, NAMES: Object.keys(JOBS), test: { JOBS, get job() { return job; }, ptr, get v() { return { W, H, cam, ended, T }; } } };
+// the chores are in four groups, so each screen fits without scrolling
+const GROUPS = [['fun', 'Adventures', 'ride', ['house', 'endless', 'ride']], ['out', 'Outside', 'mow', ['mow', 'rake', 'car', 'snow']], ['home', 'Home', 'laundry', ['laundry', 'plants']], ['care', 'Kitchen and care', 'dishes', ['dishes', 'hands', 'pet']]];
+let group = null;
+const menu = () => { const e = $('jl'), g0 = GROUPS.find(q => q[0] === group), tile = (attr, pic, name) => `<button type="button" ${attr}><canvas width="200" height="200" data-pic="${pic}"></canvas>${name}</button>`;
+  e.classList.toggle('groups', !g0); e.innerHTML = g0 ? g0[3].map(k => tile(`data-j="${k}"`, k, JOBS[k].name)).join('') : GROUPS.map(([id, name, pic]) => tile(`data-g="${id}"`, pic, name)).join('');
+  e.querySelectorAll('canvas').forEach(c => PIC[c.dataset.pic](c.getContext('2d'))); $('jup').hidden = !g0;
+  $('jbest').textContent = group === 'fun' && save.far ? `Your best in the Endless room is ${save.far} feet.` : g0 ? `${g0[1]}. Each job wins a star.` : 'Pick a kind of job. Levels change these too.'; };
+// back to the four groups. False when they're already showing
+const top = () => { if (!group) return false; group = null; menu(); return true; };
+$('jup').onclick = top;
+$('jl').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) { group = b.dataset.g; menu(); $('jl').querySelector('button').focus({ preventScroll: true }); } else api.launch(() => open(b.dataset.j)); };
+return { frame, menu, top, open, leave, stash, away, get key() { return key; }, get racing() { return !!(job && job.racing); }, NAMES: Object.keys(JOBS), test: { JOBS, get job() { return job; }, ptr, get v() { return { W, H, cam, ended, T }; } } };
 };

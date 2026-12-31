@@ -3,7 +3,7 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.12.0',
+  version: '1.13.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,10 @@ self.APP = {
   // These need the grown-ups question. Feedback doesn't, so children can use it too.
   grownUps: { actions: ['vote', 'share', 'sharelink', 'apps', 'install', 'grownset', 'bksave'], text: 'This part has voting, backups, sharing and links to our other apps.' },
   notes: [
+    { version: '1.13.0', date: 'December 31, 2026', main: 'Two new chores: wash your hands, and feed the cat.', items: [
+      'Wash your hands: water, soap, scrub, rinse and dry. You can also wash up right after a messy chore.',
+      'Feed the cat: scoop the food, fill the water bowl, and wait while the cat eats.',
+      'Chores are now in four groups, so they’re quicker to find.'] },
     { version: '1.12.0', date: 'December 31, 2026', main: 'Two new chores: load the dishwasher, and water the plants.', items: [
       'Load the dishwasher: scrape the plates, put each dish where it fits, add the soap, then press the green button.',
       'Water the plants: fill the can and water each plant until it perks up. Too much makes a puddle to wipe up.',

@@ -78,6 +78,9 @@ const chore = (page, most = 12_000) => page.evaluate(limit => {
   }
   stop(); job.draw = draw; job.over = over; return { finished: t.v.ended, frames: i, progress: Math.round(job.progress() * 100) };
 }, most);
+// Chores are in groups. From Rooms, Chores, this opens a chore’s group if needed, then the chore.
+const GROUP = { house: 'fun', endless: 'fun', ride: 'fun', mow: 'out', rake: 'out', car: 'out', snow: 'out', laundry: 'home', plants: 'home', dishes: 'care', hands: 'care', pet: 'care' };
+const openChore = async (page, k) => { const tile = page.locator(`#jl [data-j=${k}]`); if (!await tile.isVisible()) { if (await page.locator('#jup').isVisible()) await page.locator('#jup').click(); await page.locator(`#jl [data-g=${GROUP[k]}]`).click(); } await tile.click(); };
 // Goes from Help to the grown-ups part, and answers its question.
 const grown = async (page, name) => {
   if (!await sheet(page).isVisible()) await page.locator(await page.locator('#hello').isVisible() ? '#hello [data-do=help]' : '#house [data-do=help]').click();
@@ -88,4 +91,4 @@ const grown = async (page, name) => {
 // Answers from outside services, made up here. Nothing in a test reaches the real ones.
 const answer = async (page, address, reply) => { const got = []; await page.context().route(`${address}**`, route => { got.push({ url: route.request().url(), body: route.request().postData() }); const r = reply(got.length); return r === 'offline' ? route.abort() : route.fulfill({ json: r, headers: { 'Access-Control-Allow-Origin': '*' } }); }); return got; };
 
-module.exports = { test, expect, APP, ROOT, FOLDER, KEY, WIP, raw, saved, everything, left, sheet, feed, toast, hint, wait, play, spot, drag, percent, watchChores, chore, grown, answer };
+module.exports = { test, expect, APP, ROOT, FOLDER, KEY, WIP, raw, saved, everything, left, sheet, feed, toast, hint, wait, play, spot, drag, percent, watchChores, chore, grown, answer, openChore };
