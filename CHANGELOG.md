@@ -7,6 +7,16 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.16.0] - 2026-12-31
+
+### Added
+- On Easy, tapping a learning block drives the vacuum to it. Sliding the finger takes over.
+- Plants in the Endless room can be dusted for battery power. The battery doesn't run down while dusting.
+- `voice7.mp3`, with one line in `VO7`. `VOICE_NO` stays 1.
+
+### Saved data
+- No change.
+
 ## [1.15.0] - 2026-12-31
 
 ### Added

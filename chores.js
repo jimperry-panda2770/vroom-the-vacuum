@@ -3,7 +3,7 @@
    game.js calls Chores(api) once, with its drawing helpers, sounds and saved progress. Each job is one object:
    { hint, voice, start(), frame(dt), draw(g), down(), move(), up(), progress(), status() }. Nobody can lose any of them. */
 self.Chores = api => {
-const { $, rnd, pick, clamp, mixup, box, dot, poly, line, star, heart, vac, cat, tre, bit, shade, scene, furniture, ROOMS, F, TAU, calm, save, keep, beep, voice, hum, SKINS, tick, onExit, onStar, wip, flags, played, hold: holdOn, sure } = api;
+const { $, rnd, pick, clamp, mixup, box, dot, poly, line, star, heart, vac, cat, tre, bit, duster, shade, scene, furniture, ROOMS, F, TAU, calm, save, keep, beep, voice, hum, SKINS, tick, onExit, onStar, wip, flags, played, hold: holdOn, sure } = api;
 const { sofa, plant, table, blocks, cushion, shelf } = furniture, INK = '#2b1d3a';
 const cv = $('jc'), g = cv.getContext('2d');
 let W = 400, H = 600, S = 1, T = 0, job = null, key = '', sparks = [], ended = false, idle = 0, hintT = 0;
@@ -116,26 +116,33 @@ JOBS.house = (() => {
 })();
 /* ---------- the endless room ---------- */
 JOBS.endless = (() => {
-  let m, can, items, bits, bolts, top, start, power, bag, film, spare, off, best, got; const FL = [['#e2a867', '#d99c5a'], ['#fff6e0', '#f7d67c'], ['#9fdcf5', '#8ed0ec'], ['#b9e6a5', '#a9db94'], ['#e6d9f2', '#d9c8ea']], CAP = [55, 48, 42];
+  let m, can, items, bits, bolts, top, start, power, bag, film, spare, off, best, got, dust, told, rx, ry; const FL = [['#e2a867', '#d99c5a'], ['#fff6e0', '#f7d67c'], ['#9fdcf5', '#8ed0ec'], ['#b9e6a5', '#a9db94'], ['#e6d9f2', '#d9c8ea']], CAP = [55, 48, 42];
   const free = (x, y, r) => x > r && x < W - r && y > cam.y + r && y < cam.y + H - r && !items.some(o => hitBox(o, x, y, r)), dirt = 'rgba(112,92,74,.4)';
-  const grow = () => { while (top > cam.y - 260) { top -= 210; const n = Math.max(1, Math.round(W / 400 * (Math.random() < .3 + lvl() * .15 ? 2 : 1))); for (let i = 0; i < n; i++) { const make = pick([table, plant, blocks, cushion]), slot = W / n, o = make(Math.round(i * slot + rnd(6, Math.max(8, slot - make(0, 0).w - 6))), Math.round(top + rnd(10, 80))); if (n < 2 || o.w < slot - 110 || i % 2 === 0) items.push(o); }
+  const grow = () => { while (top > cam.y - 260) { top -= 210; const n = Math.max(1, Math.round(W / 400 * (Math.random() < .3 + lvl() * .15 ? 2 : 1))); for (let i = 0; i < n; i++) { const make = pick([table, plant, blocks, cushion]), slot = W / n, o = make(Math.round(i * slot + rnd(6, Math.max(8, slot - make(0, 0).w - 6))), Math.round(top + rnd(10, 80))); if (n < 2 || o.w < slot - 110 || i % 2 === 0) { if (make === plant) o.dusty = 1; items.push(o); } }
       const spot = () => { for (let z = 0; z < 30; z++) { const x = rnd(26, W - 26), y = top + rnd(0, 205); if (!items.some(o => hitBox(o, x, y, 20))) return [x, y]; } return null; };
       for (let i = 0; i < 13 * W / 400; i++) { const p = spot(); if (p) bits.push(bitAt(...p, ['#8a5a33', '#54b3e8', '#f0433a'])); } if (Math.random() < .55) { const p = spot(); if (p) bolts.push({ x: p[0], y: p[1] }); } } };
   const feet = () => Math.max(0, Math.round((start - cam.y) / 30));
+  // a finger that starts on a dusty plant dusts it, and the vacuum waits. A clean plant charges the battery.
+  const RUB = () => [90, 160, 240][lvl()], on = (p, X, Y) => hitBox(p, X, Y + cam.y, 14);
   return { name: 'Endless room', hint: 'Keep going! Grab batteries to go farther.', voice: 'jendless', dv: 'dendless', get done() { return `You went ${feet()} feet!` + (best ? ' That’s your best!' : ` Your best is ${save.far} feet.`); },
-    start() { cam.x = cam.y = 0; items = []; bits = []; bolts = []; got = 0; best = false; start = 0; top = H * .45; power = CAP[lvl()]; bag = .05; m = mover(W / 2, H * .7, 15, free); can = { x: m.x, y: m.y + 60 }; film = canvas(W, H); spare = canvas(W, H); off = 0; const f = film.getContext('2d'); f.fillStyle = dirt; f.fillRect(0, 0, W, H); grow(); },
+    start() { cam.x = cam.y = 0; items = []; bits = []; bolts = []; dust = null; told = false; got = 0; best = false; start = 0; top = H * .45; power = CAP[lvl()]; bag = .05; m = mover(W / 2, H * .7, 15, free); can = { x: m.x, y: m.y + 60 }; film = canvas(W, H); spare = canvas(W, H); off = 0; const f = film.getContext('2d'); f.fillStyle = dirt; f.fillRect(0, 0, W, H); grow(); },
     frame(dt) {
       if (ended) { hum(false); return; } const f = film.getContext('2d');
-      if (ptr.on) { m.go(...aim(), dt, 520); erase(f, m.px, m.py - cam.y, m.x, m.y - cam.y, BR()); } else m.moving = false; hum(ptr.on);
-      const n = suck(bits, m, ptr.on ? BR() : -99, dt); got += n; power += n * .3; bag = Math.min(1, bag + n * .01); if (feet() || ptr.on || got) power -= dt * (1 + feet() / 700);
+      if (!told && items.some(o => o.dusty && o.y > cam.y && o.y < cam.y + H)) { told = true; say('Rub a plant to dust it!'); voice(['ndust'], 1); }
+      if (!ptr.on) dust = null;
+      if (dust) { const d = Math.hypot(ptr.x - rx, ptr.y - ry); rx = ptr.x; ry = ptr.y; if (on(dust, ptr.x, ptr.y) && d) { dust.rub = (dust.rub || 0) + d; if (dust.rub >= RUB()) { dust.dusty = 0; power += 10; chime([784, 988, 1175]); burst(dust.x + 23, dust.y + 30, 14, ['#ffd23f', '#fff']); say('Dusted! More power!'); dust = null; ptr.on = false; } } }
+      if (ptr.on && !dust) { m.go(...aim(), dt, 520); erase(f, m.px, m.py - cam.y, m.x, m.y - cam.y, BR()); } else m.moving = false; hum(ptr.on && !dust);
+      const n = suck(bits, m, ptr.on ? BR() : -99, dt); got += n; power += n * .3; bag = Math.min(1, bag + n * .01); if ((feet() || ptr.on || got) && !dust) power -= dt * (1 + feet() / 700);
       for (const b of bolts) if (!b.got && Math.hypot(b.x - m.x, b.y - m.y) < BR() + 18) { b.got = 1; power += 10; chime([523, 784, 1047]); burst(b.x, b.y, 14, ['#ffd23f']); say('More power!'); }
-      power = Math.min(power, CAP[lvl()]); const line2 = cam.y + H * .56; if (m.y < line2) { off += (line2 - m.y) * Math.min(1, dt * 3); const d = Math.floor(off); if (d) { off -= d; cam.y -= d; const s = spare.getContext('2d'); s.clearRect(0, 0, W, H); s.drawImage(film, 0, d); s.fillStyle = dirt; s.fillRect(0, 0, W, d);[film, spare] = [spare, film]; } }
+      power = Math.min(power, CAP[lvl()]); const line2 = cam.y + H * .56; if (!dust && m.y < line2) { off += (line2 - m.y) * Math.min(1, dt * 3); const d = Math.floor(off); if (d) { off -= d; cam.y -= d; const s = spare.getContext('2d'); s.clearRect(0, 0, W, H); s.drawImage(film, 0, d); s.fillStyle = dirt; s.fillRect(0, 0, W, d);[film, spare] = [spare, film]; } }
       if (m.y > cam.y + H - 16) m.y = cam.y + H - 16; grow(); items = items.filter(o => o.y < cam.y + H + 140); bits = bits.filter(b => b.q < 1 && b.y < cam.y + H + 40); bolts = bolts.filter(b => !b.got && b.y < cam.y + H + 40);
       // slid under something at the bottom edge: step to the nearest open floor
       if (!free(m.x, m.y, 12)) for (let r = 6; r < 260; r += 6) { const p = [[m.x - r, m.y], [m.x + r, m.y], [m.x, m.y - r]].find(p => free(p[0], p[1], 15)); if (p) { [m.x, m.y] = p; break; } }
       if (power <= 0) { const n = feet(); best = n > (save.far || 0); if (best) save.far = n; finish(best ? 1 : 0); }
     },
-    draw() { const s = 40, y0 = Math.floor(cam.y / s) * s; for (let y = y0; y < cam.y + H; y += s) { const p = FL[((Math.floor(-y / 1600) % 5) + 5) % 5]; for (let x = 0, i = 0; x < W; x += s, i++) { g.fillStyle = p[Math.abs(i + Math.round(y / s)) % 2]; g.fillRect(x, y, s, s); } } g.drawImage(film, 0, cam.y); for (const b of bits) bit(g, b); for (const b of bolts) bolt(b.x, b.y); for (const o of items) o.d(g, o); rig(m, can, BR(), bag); },
+    draw() { const s = 40, y0 = Math.floor(cam.y / s) * s; for (let y = y0; y < cam.y + H; y += s) { const p = FL[((Math.floor(-y / 1600) % 5) + 5) % 5]; for (let x = 0, i = 0; x < W; x += s, i++) { g.fillStyle = p[Math.abs(i + Math.round(y / s)) % 2]; g.fillRect(x, y, s, s); } } g.drawImage(film, 0, cam.y); for (const b of bits) bit(g, b); for (const b of bolts) bolt(b.x, b.y); for (const o of items) { o.d(g, o); if (o.dusty) { [[8, 4], [34, 2], [22, 18], [6, 28], [40, 24]].forEach(([a, b]) => dot(g, o.x + a, o.y + b, 5, '#b9aea0')); ring([o.x + 23, o.y + 30], 38 + Math.sin(T * 4) * 2); if (o.rub) { box(g, o.x, o.y + 68, 46, 8, 4, '#0003'); box(g, o.x, o.y + 68, 46 * Math.min(1, o.rub / RUB()), 8, 4, '#ffd23f'); } } } rig(m, can, BR(), bag); if (dust) duster(g, ptr.x, ptr.y + cam.y, .25 + Math.sin(T * 22) * .15); },
+    down() { dust = items.find(o => o.dusty && on(o, ptr.x, ptr.y)) || null; rx = ptr.x; ry = ptr.y; },
+    spots: () => ({ plants: items.filter(o => o.dusty).map(o => [o.x + 23, o.y + 30 - cam.y]), power, at: [m.x, m.y - cam.y], cam: cam.y }),
     progress: () => clamp(power / CAP[lvl()], 0, 1), low: true, status: () => `${feet()} feet`, bot: () => ({ m, near: { x: W / 2, y: m.y - 200 } }) };
 })();
 /* ---------- the obstacle course: the cat rides the vacuum ---------- */
