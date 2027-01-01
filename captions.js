@@ -2,6 +2,7 @@
 /* The words of every recorded line, for captions. Letters, numbers, shapes and spelling words aren't listed: their name is the caption.
    A new recorded line needs its words here too. */
 self.CAPTIONS = {
+  "ndust": "Rub a plant to dust it. That charges the battery!",
   "plus": "plus",
   "eq": "equals",
   "eqq": "equals what?",
