@@ -7,6 +7,17 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.17.0] - 2026-12-31
+
+### Added
+- `company` in `chores.js` (Company is coming), in Adventures: a checklist of six short jobs, then a party scene. It uses the bed, folding, dishwasher and hand washing chores, with shorter laundry and dishes.
+- A doorbell clock on Medium and Hard. Finishing first wins a bonus star.
+- `voice8.mp3`, with six lines in `VO8`. `VOICE_NO` stays 1.
+
+### Saved data
+- `jobs` in `vroom1` can hold `company`, and `take()` lets it in. `vroom-wip` can hold an unfinished `company`, kept apart from the unfinished chores of the same names. Nothing else changed.
+- Older versions leave out the new count. The stars won stay.
+
 ## [1.16.0] - 2026-12-31
 
 ### Added

@@ -1,7 +1,7 @@
 'use strict';
 // The chores in groups, washing hands, feeding the cat, and washing up after a messy chore.
 const { test, expect, WIP, saved, left, wait, play, watchChores, chore, openChore } = require('./site.js'), { data } = require('../samples.js');
-const hold = page => page.locator('#hold'), GROUPS = { fun: 3, out: 4, home: 4, care: 4 };
+const hold = page => page.locator('#hold'), GROUPS = { fun: 4, out: 4, home: 4, care: 4 };
 const chores = async (page, site, more = {}, extra) => { await watchChores(page); await site.open(page, data(more), extra); await play(page); await page.locator('#rooms').click(); await page.locator('#tabs [data-t=jobs]').click(); };
 // Where a place in a chore's drawing is on the screen.
 const at = async (page, [x, y]) => { const v = await page.evaluate(() => { const { W, H } = self.chores.test.v; return { W, H }; }), b = await page.locator('#jc').boundingBox(); return [b.x + x / v.W * b.width, b.y + y / v.H * b.height]; };
@@ -90,4 +90,17 @@ test('Endless room: rubbing a dusty plant charges the battery, and the battery w
   await chores(page, site, { lvl: 0, jobs: {} }); await page.evaluate(() => { Math.random = () => 0.3; }); await openChore(page, 'endless'); // every piece of furniture is now a plant, in the same place
   const res = await page.evaluate(() => { const { job, ptr } = self.chores.test; job.frame(1 / 60); ptr.on = true; ptr.x = 200; ptr.y = 100; for (let n = 0; n < 20; n++) job.frame(1 / 60); ptr.on = false; const before = job.spots(), [x, y] = before.plants.find(p => p[1] > 60 && p[1] < 500); ptr.on = true; ptr.x = x; ptr.y = y; job.down(); let frames = 0, mid; while (ptr.on && frames < 30) { if (frames === 3) mid = job.spots(); ptr.x = x + (frames % 2 ? 12 : -12); job.frame(1 / 60); frames++; } return { before, mid, after: job.spots(), frames }; });
   expect(res.after.plants.length).toBe(res.before.plants.length - 1); expect(res.frames).toBeLessThan(30); expect(res.after.power).toBeGreaterThanOrEqual(Math.min(55, res.before.power + 9)); expect(res.mid.at).toEqual(res.before.at); expect(res.mid.cam).toBe(res.before.cam); // neither the vacuum nor the screen moves while dusting
+});
+test('company is coming: on Easy it has no clock, hands are last, and all six jobs make a party and one star', async ({ page, site }) => {
+  await chores(page, site, { lvl: 0, jobs: {} }); await openChore(page, 'company'); await wait(page, 300); await expect(page.locator('#jp')).toHaveText('0 of 6');
+  const s = await spots(page); await tap(page, s.tiles[5]); expect((await spots(page)).cur).toBe('list');
+  expect((await chore(page, 40_000)).finished).toBe(true); await wait(page, 2500); await expect(page.locator('#jend')).toContainText('You won a star!'); expect((await saved(page)).jobs).toEqual({ company: 1 });
+});
+test('company is coming: beating the doorbell wins a bonus star, and unfinished chores of your own are left alone', async ({ page, site }) => {
+  const mine = { ph: 2, w: [0, 0, 0, 0], l: 1 }; await chores(page, site, { lvl: 1, jobs: {} }, { more: { [WIP]: JSON.stringify({ bed: mine }) } }); await openChore(page, 'company');
+  expect((await chore(page, 40_000)).finished).toBe(true); await wait(page, 2500); await expect(page.locator('#jend')).toContainText('You won 2 stars!'); expect(await left(page, 'bed')).toEqual(mine); expect((await saved(page)).jobs).toEqual({ company: 1 });
+});
+test('company is coming: a late finish still wins, and the checklist keeps its place', async ({ page, site }) => {
+  const o = { d: [1, 1, 1, 1, 1, 0], c: -1, t: 0, o: null, l: 1 }; await chores(page, site, { lvl: 1, jobs: {} }, { more: { [WIP]: JSON.stringify({ company: o }) } }); await openChore(page, 'company'); await expect(hold(page)).toContainText('5 of 6 jobs are done.'); await hold(page).getByRole('button', { name: 'Keep going' }).click();
+  expect((await chore(page, 40_000)).finished).toBe(true); await wait(page, 2500); await expect(page.locator('#jend')).toContainText('You won a star!');
 });

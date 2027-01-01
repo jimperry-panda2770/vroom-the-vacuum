@@ -2,6 +2,12 @@
 /* The words of every recorded line, for captions. Letters, numbers, shapes and spelling words aren't listed: their name is the caption.
    A new recorded line needs its words here too. */
 self.CAPTIONS = {
+  "jcompany": "Company is coming! Pick a job.",
+  "ctoys": "Put the toys in the basket.",
+  "cfloor": "Vacuum up the crumbs.",
+  "chands": "Last job. Wash your hands!",
+  "clate": "Ding dong! They’re early. Keep going!",
+  "dcompany": "Surprise! Your home is sparkling clean!",
   "ndust": "Rub a plant to dust it. That charges the battery!",
   "plus": "plus",
   "eq": "equals",

@@ -1,5 +1,5 @@
 'use strict';
-/* More chores and adventures: the whole house, the endless room, the obstacle course, the lawn, the leaves, the laundry, the car, the snow, the dishes, the plants, washing hands, feeding the cat, making the bed, folding the laundry and making a pizza.
+/* More chores and adventures: the whole house, the endless room, the obstacle course, the lawn, the leaves, the laundry, the car, the snow, the dishes, the plants, washing hands, feeding the cat, making the bed, folding the laundry, making a pizza and getting ready for company.
    game.js calls Chores(api) once, with its drawing helpers, sounds and saved progress. Each job is one object:
    { hint, voice, start(), frame(dt), draw(g), down(), move(), up(), progress(), status() }. Nobody can lose any of them. */
 self.Chores = api => {
@@ -369,6 +369,7 @@ JOBS.dishes = (() => {
   // the shape of each thing, with its middle at 0, 0. Seen from the front
   const FOOD = ['#7cb342', '#ff8a1f', '#f0433a', '#fff3c4', '#8a5a33'], BLUE = '#54b3e8', ZONE = { plate: 'plate', cup: 'cup', bowl: 'bowl', fork: 'fork', spoon: 'fork' };
   const SET = [['plate', 'plate', 'cup', 'cup', 'fork', 'fork'], ['plate', 'plate', 'plate', 'cup', 'cup', 'cup', 'fork', 'spoon', 'fork'], ['plate', 'plate', 'plate', 'plate', 'cup', 'cup', 'cup', 'bowl', 'bowl', 'fork', 'spoon', 'fork', 'spoon']], CUPS = ['#f0433a', '#ffd23f', '#4cb944', '#f0609a'];
+  const SHORT = [['plate', 'cup', 'fork'], ['plate', 'cup', 'fork', 'spoon'], ['plate', 'cup', 'bowl', 'fork', 'spoon']], set = () => (JOBS.dishes.short ? SHORT : SET)[lvl()];
   const metal = (k, y0) => line(k, '#8f98ad', 9, k => { k.moveTo(0, y0); k.lineTo(0, 46); });
   const THING = {
     plate: k => { dot(k, 0, 0, 46, '#b9c6da'); dot(k, 0, 0, 44, '#fff'); dot(k, 0, 0, 36, BLUE); dot(k, 0, 0, 33, '#f4f8fd'); },
@@ -382,7 +383,7 @@ JOBS.dishes = (() => {
   const SR = () => [44, 34, 27][lvl()], doorH = 62;
   const place = () => {
     wide = W > H * 1.05; mw = Math.min(wide ? W * .5 : W - 20, 470); mh = wide ? H - 22 : Math.min(H * .61, 450); mx = wide ? W - mw - 24 : (W - mw) / 2; my = H - mh - 9; hx = wide ? mx / 2 : W / 2; hy = wide ? H * .5 : (my + 40) / 2 + 6;
-    const ix = mx + 16, iy = my + 16, iw = mw - 32, ih = mh - 28 - doorH, th = ih * .45, by = iy + th + 6, bh = ih - th - 6, hard = lvl() === 2, count = b => SET[lvl()].filter(t => ZONE[t] === b).length;
+    const ix = mx + 16, iy = my + 16, iw = mw - 32, ih = mh - 28 - doorH, th = ih * .45, by = iy + th + 6, bh = ih - th - 6, hard = lvl() === 2, count = b => set().filter(t => ZONE[t] === b).length;
     zones = [{ b: 'cup', x: ix, y: iy, w: hard ? iw * .56 : iw, h: th }, ...(hard ? [{ b: 'bowl', x: ix + iw * .56 + 6, y: iy, w: iw * .44 - 6, h: th }] : []), { b: 'plate', x: ix, y: by, w: iw * .64, h: bh }, { b: 'fork', x: ix + iw * .64 + 8, y: by, w: iw * .36 - 8, h: bh }];
     for (const q of zones) { q.n = count(q.b); q.in = zonesIn(q.b); q.pop = 0; q.s = Math.min((q.h - 22) / (q.b === 'plate' ? 96 : q.b === 'fork' ? 104 : 74), (q.w - 10) / q.n / { cup: 84, bowl: 98, plate: 42, fork: 30 }[q.b], 1.25); }
     soapAt = [mx + mw * .3, my + mh - doorH / 2 - 4]; goAt = [mx + mw * .73, my + mh - doorH / 2 - 4]; px = wide ? W * .42 : W / 2; py = wide ? H * .52 : H * .45; pr = Math.min(wide ? H * .33 : W * .33, 165) / 46;
@@ -402,10 +403,10 @@ JOBS.dishes = (() => {
   const crumb = (p, s) => { g.save(); g.translate(px + p.x * s, py + p.y * s); g.rotate(p.x); const q = s * p.s; if (p.k === 0) [[-3, 0], [2, -2], [1, 3]].forEach(a => dot(g, a[0] * q, a[1] * q, 2.6 * q, '#7cb342')); else if (p.k === 1) { box(g, -4 * q, -2 * q, 8 * q, 4.4 * q, 1.6 * q, '#ff8a1f'); box(g, -4 * q, -2 * q, 8 * q, 1.6 * q, .8 * q, '#ffb13b'); } else if (p.k === 2) { dot(g, 0, 0, (p.hp > 1 ? 6.4 : 4.4) * q, '#d8321f', (p.hp > 1 ? 4.8 : 3.2) * q); dot(g, 4 * q, 2 * q, 2 * q, '#f0433a'); } else if (p.k === 3) [[-3, -1], [1, 2], [3, -2]].forEach(a => { dot(g, a[0] * q, a[1] * q, 2.4 * q, '#d9b15a', 1.6 * q); dot(g, a[0] * q, a[1] * q - .4 * q, 2 * q, '#ffe9a8', 1.2 * q); }); else { dot(g, 0, 0, 4 * q, '#8a5a33', 3 * q); dot(g, -1 * q, -1 * q, 2 * q, '#a9743f', 1.3 * q); } g.restore(); };
   const kitchen = floorY => { g.fillStyle = '#ffe7b8'; g.fillRect(0, 0, W, H); for (let q = 0; q < floorY; q += 44) for (let p = (q / 44 % 2) * -22; p < W; p += 44) box(g, p + 2, q + 2, 40, 40, 5, '#fff3d6'); };
   return { name: 'Load the dishwasher', get hint() { return phase === 'scrape' ? 'Scrape the food off the plates!' : phase === 'load' ? 'Put each one where it fits!' : phase === 'soap' ? 'Now add the soap!' : 'Press the green button!'; }, get voice() { return { scrape: 'jdish', load: 'jload', soap: 'jsoap' }[phase] || 'jstart'; }, done: 'The dishes are sparkling clean!', dv: 'ddish',
-    start() { cam.x = cam.y = 0; n = 0; order = mixup(SET[lvl()].map((t, i) => ({ t, c: CUPS[i % 4] }))); plates = SET[lvl()].filter(t => t === 'plate').length; cp = 0; soap = wob = wash = slide = 0; swing = 0; phase = 'scrape'; tool = null; place(); mess(); next(); },
+    start() { cam.x = cam.y = 0; n = 0; order = mixup(set().map((t, i) => ({ t, c: CUPS[i % 4] }))); plates = set().filter(t => t === 'plate').length; cp = 0; soap = wob = wash = slide = 0; swing = 0; phase = 'scrape'; tool = null; place(); mess(); next(); },
     pack: () => phase === 'wash' || phase === 'scrape' && !cp && crumbs.every(p => p.hp && p.t < 0) ? null : { ph: phase, cp, n, o: order.map(o => [o.t, CUPS.indexOf(o.c)]), m: crumbs.map(p => [r2(p.x), r2(p.y), p.k, p.hp, r2(p.s)]) },
     revive(o) {
-      const want = SET[lvl()], whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; if (!['scrape', 'load', 'soap', 'start'].includes(o.ph) || !whole(o.cp, 0, plates) || !whole(o.n, 0, want.length) || (o.ph === 'load') !== (o.n < want.length && o.ph !== 'scrape') || o.ph === 'scrape' && (o.cp >= plates || o.n) || o.o.length !== want.length || o.o.map(q => q[0]).sort().join() !== [...want].sort().join() || !o.o.every(q => whole(q[1], 0, 3)) || o.m.length > 20 || !o.m.every(p => Math.hypot(p[0], p[1]) < 40 && whole(p[2], 0, 4) && whole(p[3], 0, 2) && p[4] > .5 && p[4] < 1.5)) return false;
+      const want = set(), whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; if (!['scrape', 'load', 'soap', 'start'].includes(o.ph) || !whole(o.cp, 0, plates) || !whole(o.n, 0, want.length) || (o.ph === 'load') !== (o.n < want.length && o.ph !== 'scrape') || o.ph === 'scrape' && (o.cp >= plates || o.n) || o.o.length !== want.length || o.o.map(q => q[0]).sort().join() !== [...want].sort().join() || !o.o.every(q => whole(q[1], 0, 3)) || o.m.length > 20 || !o.m.every(p => Math.hypot(p[0], p[1]) < 40 && whole(p[2], 0, 4) && whole(p[3], 0, 2) && p[4] > .5 && p[4] < 1.5)) return false;
       phase = o.ph; cp = o.cp; n = o.n; order = o.o.map(q => ({ t: q[0], c: CUPS[q[1]] })); crumbs = o.m.map(p => ({ x: p[0], y: p[1], k: p[2], hp: p[3], s: p[4], t: -9 })); soap = phase === 'start' ? 1 : 0; place(); next(); return true;
     },
     left: () => phase === 'scrape' ? `${cp} of ${plates} plates are scraped.` : n < order.length ? `${n} of ${order.length} dishes are in.` : 'The dishwasher is almost ready.',
@@ -707,8 +708,9 @@ JOBS.bed = (() => {
 JOBS.fold = (() => {
   // the colors of Sort the laundry. On Hard the socks have patterns too, so color isn't the only way to tell them apart
   const SOCK = [['#f0433a'], ['#2f80ed'], ['#ffc400'], ['#4cb944', 'dots'], ['#8f63c4', 'stripes'], ['#f0609a', 'dots']];
-  const PAIRS = () => [3, 3, 6][lvl()], DRAWERS = () => [['Socks', 'Shirts'], ['Socks', 'Shirts', 'Pants'], ['Socks', 'Shirts', 'Pants', 'Towels']][lvl()];
-  const CLOTHS = () => [[['shirt', '#f0433a'], ['shirt', '#2f80ed'], ['shirt', '#ffc400']], [['shirt', '#f0433a'], ['pants', '#2f80ed'], ['shirt', '#ffc400']], [['shirt', '#f0433a'], ['pants', '#4a78c2'], ['towel', '#7fd0c4'], ['shirt', '#fff']]][lvl()];
+  const PAIRS = () => JOBS.fold.short ? 2 : [3, 3, 6][lvl()], DRAWERS = () => [['Socks', 'Shirts'], ['Socks', 'Shirts', 'Pants'], ['Socks', 'Shirts', 'Pants', 'Towels']][lvl()];
+  const FULL = [[['shirt', '#f0433a'], ['shirt', '#2f80ed'], ['shirt', '#ffc400']], [['shirt', '#f0433a'], ['pants', '#2f80ed'], ['shirt', '#ffc400']], [['shirt', '#f0433a'], ['pants', '#4a78c2'], ['towel', '#7fd0c4'], ['shirt', '#fff']]];
+  const CLOTHS = () => JOBS.fold.short ? FULL[lvl()].slice(0, 2) : FULL[lvl()];
   const KIND = { shirt: 'Shirts', pants: 'Pants', towel: 'Towels', sock: 'Socks' };
   const HINT = { socks: 'Match the socks!', fold: 'Now fold the clothes!', away: 'Put each one in its drawer.' }, VOICE = { socks: 'jfold', fold: 'fshirt', away: 'faway' };
   let ph, socks, got, first, f, st, a, held, px, py, sx, wob, wide, cx;
@@ -871,12 +873,87 @@ JOBS.pizza = (() => {
     pic: k => { k.fillStyle = '#fbe8c4'; k.fillRect(0, 0, 200, 200); dot(k, 100, 108, 82, '#c9d2e3'); dot(k, 100, 108, 72, '#c9883f'); dot(k, 100, 108, 62, '#e8ad5c'); dot(k, 100, 108, 56, '#e0503c'); [['cheese', 72, 90], ['tomato', 112, 78], ['shroom', 132, 118], ['pepper', 90, 132], ['basil', 104, 108], ['cheese', 120, 142], ['tomato', 66, 118]].forEach(([n, x, y]) => topping(k, n, x, y, 1.3)); } };
 })();
 
+/* ---------- company is coming: six short chores on one checklist ---------- */
+JOBS.company = (() => {
+  const LIST = ['toys', 'floor', 'bed', 'fold', 'dishes', 'hands'], NAME = { toys: 'Toys', floor: 'Floor', bed: 'Bed', fold: 'Laundry', dishes: 'Dishes', hands: 'Hands' };
+  const HINT = { list: 'Pick a job!', toys: 'Put the toys in the basket!', floor: 'Vacuum up the crumbs!', party: 'Surprise! Everyone’s here!' }, VOICE = { list: 'jcompany', toys: 'ctoys', floor: 'cfloor', party: 'dcompany' };
+  // how long until the doorbell, in seconds. Easy has no clock, and running out only loses the bonus star
+  const TIME = () => [0, 360, 300][lvl()], TOYS = 5, CRUMBS = () => [12, 18, 26][lvl()];
+  let done, cur, left, rang, next, toys, held, m, can, bits, bag, sub = null;
+  const wide = () => W > H * 1.05;
+  const tileAt = i => { const cols = wide() ? 3 : 2, rows = 6 / cols, w = Math.min(wide() ? 190 : 170, (W - 30) / cols), h = Math.min(150, (H - 110) / rows), x0 = (W - w * cols) / 2, y0 = Math.max(74, (H - h * rows) / 2 + 20); return { x: x0 + (i % cols) * w + 6, y: y0 + Math.floor(i / cols) * h + 6, w: w - 12, h: h - 12 }; };
+  const locked = i => LIST[i] === 'hands' && done.slice(0, 5).some(v => !v);
+  const basketAt = () => [W / 2, H - 80];
+  const lay = () => { toys = [[-.34, .26], [.3, .22], [0, .4], [-.28, .56], [.32, .52]].map(([a, b], i) => ({ x: W / 2 + a * W * (wide() ? .6 : 1), y: H * b, k: [4, 6, 7, 10, 11][i], in: 0 })); };
+  const crumbs = () => { m = mover(W / 2, H - 130, 15, (x, y, r) => x > r && x < W - r && y > r && y < H - r); can = { x: m.x, y: m.y + 60 }; bag = .05; bits = []; for (let i = 0; i < CRUMBS(); i++) bits.push(bitAt(40 + (i * 137) % (W - 80), 110 + (i * 211) % Math.max(100, H - 260), ['#8a5a33', '#f0a03c', '#f0433a'])); };
+  const speak = () => { say(HINT[cur]); voice([VOICE[cur]], 1); };
+  const list = () => { cur = 'list'; sub = null; held = null; buttons(); say(done.slice(0, 5).every(Boolean) ? 'Last job. Wash your hands!' : HINT.list); voice([done.slice(0, 5).every(Boolean) ? 'chands' : VOICE.list], 1); };
+  const into = k => { cur = k; held = null; buttons(); sparks = []; if (k === 'toys') { lay(); speak(); } else if (k === 'floor') { crumbs(); speak(); } else { sub = JOBS[k]; sub.short = true; sub.start(); say(sub.hint); voice([sub.voice], 1); } };
+  const party = () => { cur = 'party'; sub = null; chime([523, 659, 784, 1047]); speak(); buttons(['cyay', 'Hooray!', () => { if (job === JOBS.company && cur === 'party') end(); }]); };
+  const end = () => finish(TIME() && left > 0 ? 1 : 0);
+  const tick1 = () => { done[LIST.indexOf(cur)] = 1; chime([659, 784, 1047]); if (done.every(Boolean)) party(); else { list(); burst(W / 2, H / 2, 16, GOLD); } };
+  const person = (x, y, z, shirt, skin, hair) => { g.save(); g.translate(x, y); g.scale(z, z); dot(g, 0, 2, 30, '#0002', 7); box(g, -14, -32, 11, 34, 5, '#3a3a52'); box(g, 3, -32, 11, 34, 5, '#3a3a52'); box(g, -23, -86, 46, 58, 17, shirt); box(g, -31, -82, 11, 40, 5, skin); g.save(); g.translate(24, -80); g.rotate(-2.4 + (calm ? 0 : Math.sin(T * 6 + x) * .25)); box(g, -5, 0, 11, 38, 5, skin); g.restore(); dot(g, 0, -106, 23, skin); dot(g, 0, -117, 21, hair, 13); [-8, 8].forEach(q => dot(g, q, -105, 3, INK)); line(g, INK, 2.5, g => g.arc(0, -100, 9, .35, 2.8)); g.restore(); };
+  const basket = (x, y) => { poly(g, '#d9974e', x - 62, y - 22, x + 62, y - 22, x + 48, y + 50, x - 48, y + 50); box(g, x - 68, y - 28, 136, 14, 7, '#eab06a'); };
+  const icon = (k, x, y, s) => { g.save(); g.translate(x - 100 * s, y - 100 * s); g.scale(s, s); g.beginPath(); g.roundRect(0, 0, 200, 200, 28); g.clip(); PART[k](g); g.restore(); };
+  const PART = { toys: k => { k.fillStyle = '#fdeecd'; k.fillRect(0, 0, 200, 200); poly(k, '#d9974e', 40, 100, 160, 100, 145, 180, 55, 180); box(k, 32, 92, 136, 16, 8, '#eab06a'); tre(k, 70, 70, 6, 1.4); tre(k, 128, 64, 11, 1.4); }, floor: k => { k.fillStyle = '#e2a867'; k.fillRect(0, 0, 200, 200); [[40, 50], [160, 60], [50, 150], [150, 160], [100, 40]].forEach(([x, y]) => dot(k, x, y, 9, '#8a5a33')); vac(k, 100, 118, save.skin, .3, 0); }, bed: k => JOBS.bed.pic(k), fold: k => JOBS.fold.pic(k), dishes: k => PIC.dishes(k), hands: k => PIC.hands(k) };
+  return { name: 'Company!', done: 'The home is sparkling, and company is here!', dv: 'dcompany',
+    get hint() { return sub ? sub.hint : HINT[cur] || HINT.list; }, get voice() { return sub ? sub.voice : VOICE[cur] || VOICE.list; }, get sub() { return sub; },
+    next() { next = true; },
+    start() { cam.x = cam.y = 0; done = [0, 0, 0, 0, 0, 0]; cur = 'list'; sub = null; held = null; left = TIME(); rang = false; next = false; },
+    pack() { const o = sub && sub.pack ? sub.pack() : null; if (cur === 'list' && !done.some(Boolean)) return null; return { d: [...done], c: LIST.indexOf(cur), t: Math.round(left), o }; },
+    revive(o) {
+      if (!Array.isArray(o.d) || o.d.length !== 6 || !o.d.every(v => v === 0 || v === 1) || !Number.isInteger(o.c) || o.c < -1 || o.c > 5 || !num(o.t, 0, 600)) return false;
+      done = [...o.d]; left = Math.min(o.t, TIME()); rang = !!TIME() && left <= 0;
+      if (done.every(Boolean)) party(); else if (o.c >= 0 && !done[o.c] && !locked(o.c)) { into(LIST[o.c]); if (sub && o.o) { try { if (!sub.revive(o.o)) sub.start(); } catch { sub.start(); } } }
+      return true;
+    },
+    left: () => `${done.filter(Boolean).length} of 6 jobs are done.`,
+    down() {
+      idle = 0;
+      if (sub) { sub.down?.(); return; }
+      if (cur === 'list') { const i = LIST.findIndex((k, i) => hitBox(tileAt(i), ptr.x, ptr.y, 0)); ptr.on = false; if (i < 0 || done[i]) return; if (locked(i)) { beep(220, 0, .12, .1, 180); say('Wash your hands last.'); voice(['chands'], 1); return; } beep(600, 0, .15, .12, 900); into(LIST[i]); }
+      else if (cur === 'toys') { const t = toys.find(t => !t.in && near2(ptr.x, ptr.y, [t.x, t.y], 48)); if (!t) return; if (!lvl()) { t.in = 1; ptr.on = false; beep(700, 0, .15, .14, 1000); burst(...basketAt(), 8, GOLD); } else held = t; }
+      else if (cur === 'party') { ptr.on = false; end(); }
+    },
+    up() { if (sub) { sub.up?.(); return; } if (cur === 'toys' && held) { if (near2(held.x, held.y, basketAt(), 100)) { held.in = 1; beep(700, 0, .15, .14, 1000); burst(...basketAt(), 8, GOLD); } held = null; } },
+    move() {},
+    frame(dt) {
+      if (ended) { hum(false); return; }
+      if (TIME() && left > 0 && cur !== 'party') { left = Math.max(0, left - dt); if (!left && !rang) { rang = true; chime([784, 523]); say('Ding dong! They’re early. Keep going!'); voice(['clate'], 1); } }
+      if (next) { next = false; tick1(); return; }
+      if (sub) { sub.frame(dt); return; }
+      if (cur === 'toys') { if (held && ptr.on) { held.x = clamp(ptr.x, 24, W - 24); held.y = clamp(ptr.y - lift() * .5, 80, H - 30); } if (toys.every(t => t.in)) tick1(); }
+      else if (cur === 'floor') { if (ptr.on) m.go(...aim(), dt, 470); else m.moving = false; hum(ptr.on); const n = suck(bits, m, ptr.on ? BR() : -99, dt); bag = Math.min(1, bag + n * .04); bits = bits.filter(b => b.q < 1); if (!bits.length) { hum(false); tick1(); } }
+    },
+    draw() {
+      if (sub) { sub.draw(); return; }
+      if (cur === 'toys') { tiles('#f3dfc2', '#f8e9d2'); const [x, y] = basketAt(); basket(x, y); toys.filter(t => t.in).forEach((t, i) => tre(g, x - 44 + i * 22, y - 30, t.k, 1)); for (const t of toys) if (!t.in) { dot(g, t.x + 3, t.y + 20, 24, '#0002', 7); tre(g, t.x, t.y, t.k, 1.5); if (idle > 6) ring([t.x, t.y], 40); } if (held) ring([x, y], 80); return; }
+      if (cur === 'floor') { tiles('#d99c5a', '#e2a867'); for (const b of bits) bit(g, b); rig(m, can, BR(), bag); return; }
+      if (cur === 'party') {
+        tiles('#bfe3ef', '#d9f0f7'); const floor = H * (wide() ? .5 : .62); g.fillStyle = '#e2a867'; g.fillRect(0, floor, W, H - floor); for (let q = floor + 30; q < H; q += 36) { g.fillStyle = '#0001'; g.fillRect(0, q, W, 3); }
+        g.save(); if (wide()) { g.translate(W / 2, floor); g.scale(.65, .65); g.translate(-W / 2, -floor); } // lying on its side, everyone stands smaller, above the button
+        box(g, W / 2 - 74, floor - 220, 148, 224, 14, '#8a4f2a'); box(g, W / 2 - 62, floor - 208, 124, 212, 8, '#ffe9a8');
+        box(g, 14, floor - 70, 96, 74, 16, '#8f63c4'); box(g, 22, floor - 94, 80, 34, 14, '#fff'); box(g, W - 104, floor - 44, 88, 48, 10, '#f0609a'); box(g, W - 96, floor - 66, 72, 24, 8, '#fff');
+        const z = 1; person(W / 2 - 4, floor + 14, z, '#f0433a', '#8d5a3b', '#2b1d3a'); person(W / 2 - 82, floor + 44, z, '#2f80ed', '#e8b48a', '#a4672f'); person(W / 2 + 80, floor + 44, z, '#4cb944', '#c98a5c', '#4a2a18'); person(W / 2 - 138, floor + 100, z * .8, '#ffc400', '#f2c9a5', '#c9670f'); person(W / 2 + 140, floor + 100, z * .8, '#8f63c4', '#8d5a3b', '#2b1d3a'); cat(g, W / 2, floor + 140, T, 'happy'); g.restore();
+        for (let i = 0; i < 14; i++) star(g, (i * 97 + 30) % W, 70 + (i * 61) % Math.max(60, floor - 240), 7 + (calm ? 0 : Math.sin(T * 6 + i) * 3), i % 2 ? '#ffd23f' : '#fff');
+        return;
+      }
+      tiles('#fbe3c2', '#fdeecd'); 
+      LIST.forEach((k, i) => { const q = tileAt(i), s = Math.min(q.w - 20, q.h - 38) / 200; box(g, q.x, q.y, q.w, q.h, 16, done[i] ? '#c9efc0' : '#fff'); g.globalAlpha = locked(i) ? .35 : 1; icon(k, q.x + q.w / 2, q.y + 8 + 100 * s, s); g.fillStyle = INK; g.font = '700 16px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText(NAME[k], q.x + q.w / 2, q.y + q.h - 12); g.globalAlpha = 1; if (done[i]) { dot(g, q.x + q.w - 22, q.y + 22, 17, '#2fae5a'); line(g, '#fff', 5, g => { g.moveTo(q.x + q.w - 31, q.y + 22); g.lineTo(q.x + q.w - 24, q.y + 29); g.lineTo(q.x + q.w - 13, q.y + 15); }); } });
+    },
+    progress: () => (done.filter(Boolean).length + (sub ? clamp(sub.progress(), 0, 1) : 0)) / 6,
+    status: () => cur === 'party' ? 'Party!' : TIME() ? left > 0 ? `${Math.floor(Math.ceil(left) / 60)}:${String(Math.ceil(left) % 60).padStart(2, '0')}` : 'Ding dong!' : `${done.filter(Boolean).length} of 6`,
+    bot: () => { if (next) return { rest: 1 }; if (sub) return sub.bot(); if (cur === 'list') { const q = tileAt(done.indexOf(0)); return { tapAt: [q.x + q.w / 2, q.y + q.h / 2] }; } if (cur === 'toys') { const t = toys.find(t => !t.in); if (!t) return { rest: 1 }; return lvl() ? { drag: [[t.x, t.y], [basketAt()[0], basketAt()[1] + lift() * .5]] } : { tapAt: [t.x, t.y] }; } if (cur === 'floor') { const b = bits.find(b => !b.q); return b ? { near: { x: b.x, y: b.y } , m } : { rest: 1 }; } return { tap: '#jb [data-b=cyay]' }; },
+    spots: () => ({ cur, done, left, tiles: LIST.map((_, i) => { const q = tileAt(i); return [q.x + q.w / 2, q.y + q.h / 2]; }), toys: cur === 'toys' ? toys : [], basket: basketAt() }),
+    pic: k => { k.fillStyle = '#bfe3ef'; k.fillRect(0, 0, 200, 200); box(k, 58, 26, 84, 150, 10, '#8a4f2a'); box(k, 66, 34, 68, 142, 6, '#ffe9a8'); k.fillStyle = '#e2a867'; k.fillRect(0, 172, 200, 28); [[62, '#2f80ed', '#e8b48a'], [100, '#f0433a', '#8d5a3b'], [140, '#4cb944', '#c98a5c']].forEach(([x, c, s]) => { box(k, x - 18, 110, 36, 68, 14, c); dot(k, x, 94, 18, s); [-6, 6].forEach(q => dot(k, x + q, 92, 2.5, INK)); line(k, INK, 2, k => k.arc(x, 96, 7, .4, 2.7)); }); star(k, 30, 40, 14, '#ffd23f'); star(k, 172, 56, 10, '#fff'); } };
+})();
+
 /* ---------- opening, finishing and leaving ---------- */
 const buttons = (...l) => { const e = $('jb'); e.innerHTML = l.map(b => `<button type="button" data-b="${b[0]}">${b[1]}</button>`).join(''); e.hidden = !l.length; e.onclick = ev => { const b = ev.target.closest('button'); if (b) l.find(q => q[0] === b.dataset.b)[2](); }; };
 const size = () => { const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return false; cv.width = w * d; cv.height = h * d; if (w < h * 1.05) { W = 400; H = Math.round(400 * h / w); } else { H = 470; W = Math.round(470 * w / h); } S = cv.width / W; return true; };
 let started = false;
 const begin = (o, quiet) => { size(); sparks = []; ended = false; started = false; idle = 0; ptr.on = false; buttons(); $('jend').hidden = true; job.start(o); if (o && !job.revive(o)) { wip.drop(key); job.start(); } if (!quiet) say(job.hint); bar(); };
-const open = k => { if (k !== 'hands') toPizza = false; key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; const o = job.pack && wip.get(key); let back = false; try { begin(o); back = !!(o && job.pack()); } catch { wip.drop(key); begin(); }
+const open = k => { if (k !== 'hands') toPizza = false; JOBS.fold.short = JOBS.dishes.short = false; key = k; job = JOBS[k]; $('job').hidden = false; $('jt').textContent = job.name; $('jhint').style.bottom = job.high ? '68%' : ''; const o = job.pack && wip.get(key); let back = false; try { begin(o); back = !!(o && job.pack()); } catch { wip.drop(key); begin(); }
   if (!back) { if (job.ask) { $('jhint').hidden = true; frame(.001); job.ask(fromScratch); } else voice([job.voice]); return; } $('jhint').hidden = true; frame(.001); holdOn('Keep going?', job.left(), [['Keep going', () => voice([job.voice])], ['Start over', again]]); voice(['cont']); };
 // what's done so far is kept every few seconds, and when someone leaves
 const stash = () => { note(); if (!job || ended || !job.pack) return; const o = job.pack(); if (o) wip.set(key, o); };
@@ -892,7 +969,8 @@ const MESSY = ['mow', 'rake', 'car', 'plants', 'dishes', 'pet'];
 let toPizza = false;
 const washFirst = () => { toPizza = true; api.look(); hum(false); open('hands'); };
 const nextUp = () => key === 'hands' && toPizza ? ['Make a pizza', 'pizza'] : key === 'laundry' ? ['Fold the laundry', 'fold', 'foffer'] : MESSY.includes(key) ? ['Wash your hands', 'hands', 'hoffer'] : null;
-const finish = (plus = 0) => { if (ended) return; ended = true; wip.drop(key); played(job.name + (job.racing ? ', racing' : '') + ' (finished)'); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([].concat(job.dv)); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
+const finish = (plus = 0) => { if (ended) return; if (job === JOBS.company && job.sub) { job.next(); return; } // one job on the checklist, not the whole thing
+  ended = true; wip.drop(key); played(job.name + (job.racing ? ', racing' : '') + ' (finished)'); ptr.on = false; hum(false); $('jhint').hidden = true; save.jobs = save.jobs || {}; save.jobs[key] = (save.jobs[key] || 0) + 1; save.stars += 1 + plus; keep(); onStar(); chime([523, 659, 784, 1047, 1319]); voice([].concat(job.dv)); for (let i = 0; i < (calm ? 20 : 80); i++) sparks.push({ k: 'star', x: cam.x + rnd(0, W), y: cam.y + rnd(-140, 40), vx: rnd(-25, 25), vy: rnd(120, 260), g: 0, l: rnd(1.6, 3), c: pick(['#ffd23f', '#f0433a', '#54b3e8', '#4cb944', '#fff']) });
   const run = job; setTimeout(() => { if (job !== run || !ended) return; buttons(); const n = nextUp(); $('jh').hidden = !n; if (n) { $('jh').textContent = n[0]; if (n[2]) voice([n[2]], 1); } $('jm').textContent = job.done; $('js').textContent = plus ? `You won ${1 + plus} stars!` : 'You won a star!'; $('jend').hidden = false; $('jd').focus({ preventScroll: true }); }, calm ? 600 : 1500); };
 const leave = () => { toPizza = false; stash(); hum(false); if (ended) api.look(); job = null; $('job').hidden = true; onExit(); };
 const bar = () => { if (!job) return; const p = clamp(job.progress(), 0, 1); $('jf').style.width = p * 100 + '%'; $('jf').style.background = job.low && p < .25 ? '#f0433a' : ''; const s = job.status(); if ($('jp').textContent !== s) $('jp').textContent = s; };
@@ -924,17 +1002,18 @@ const PIC = {
   plants: k => { k.fillStyle = '#cdeaf7'; k.fillRect(0, 0, 200, 200); box(k, -5, 166, 210, 40, 0, '#e2a867'); k.fillStyle = '#c98a4f'; k.fillRect(0, 180, 200, 6); [['daisy', 62, 1.02, 2, 1], ['tulip', 150, .8, .4, 5]].forEach(([kind, x, s, w, i]) => { k.save(); k.translate(x, 172); k.scale(s, s); JOBS.plants.pic(k, { kind, need: 2, w }, i); k.restore(); }); k.save(); k.translate(154, 42); k.scale(.95, .95); JOBS.plants.can(k, -.45, .7); k.restore(); [[92, 62], [86, 80], [96, 92]].forEach(p => dot(k, p[0], p[1], 4, '#2f9be8', 6)); },
   hands: k => { k.fillStyle = '#d9f0f7'; k.fillRect(0, 0, 200, 200); JOBS.hands.pic(k); },
   pizza: k => JOBS.pizza.pic(k),
+  company: k => JOBS.company.pic(k),
   bed: k => JOBS.bed.pic(k),
   fold: k => JOBS.fold.pic(k),
   pet: k => { k.fillStyle = '#fff3d6'; k.fillRect(0, 0, 200, 200); JOBS.pet.pic(k); },
   car: k => { k.fillStyle = '#a5e3ff'; k.fillRect(0, 0, 200, 200); k.fillStyle = '#c9ccd8'; k.fillRect(0, 128, 200, 72); const [, a, b] = SKINS[save.skin]; box(k, 14, 84, 172, 58, 18, b); box(k, 14, 80, 172, 52, 18, a); poly(k, a, 48, 84, 70, 46, 134, 46, 156, 84); poly(k, '#c8f0ff', 60, 82, 76, 54, 98, 54, 98, 82); poly(k, '#c8f0ff', 106, 82, 106, 54, 128, 54, 144, 82); [54, 146].forEach(x => { dot(k, x, 142, 20, INK); dot(k, x, 142, 9, '#cfd6e6'); }); [[30, 78], [52, 66], [80, 100], [104, 92], [128, 106], [66, 90], [40, 100], [150, 96]].forEach((p, i) => { dot(k, p[0], p[1], 14 - i % 3 * 3, '#dff3fc'); dot(k, p[0] - 1, p[1] - 1, 12 - i % 3 * 3, '#fff'); }); box(k, 98, 30, 52, 34, 11, '#d99a10'); box(k, 98, 27, 50, 33, 11, '#ffd23f'); } };
 // the chores are in four groups, so each screen fits without scrolling
-const GROUPS = [['fun', 'Adventures', 'ride', ['house', 'endless', 'ride']], ['out', 'Outside', 'mow', ['mow', 'rake', 'car', 'snow']], ['home', 'Home', 'laundry', ['laundry', 'fold', 'plants', 'bed']], ['care', 'Kitchen and care', 'dishes', ['dishes', 'hands', 'pet', 'pizza']]];
+const GROUPS = [['fun', 'Adventures', 'ride', ['house', 'endless', 'ride', 'company']], ['out', 'Outside', 'mow', ['mow', 'rake', 'car', 'snow']], ['home', 'Home', 'laundry', ['laundry', 'fold', 'plants', 'bed']], ['care', 'Kitchen and care', 'dishes', ['dishes', 'hands', 'pet', 'pizza']]];
 let group = null;
 const menu = () => { const e = $('jl'), g0 = GROUPS.find(q => q[0] === group), tile = (attr, pic, name) => `<button type="button" ${attr}><canvas width="200" height="200" data-pic="${pic}"></canvas>${name}</button>`;
   e.classList.toggle('groups', !g0); e.innerHTML = g0 ? g0[3].map(k => tile(`data-j="${k}"`, k, JOBS[k].name)).join('') : GROUPS.map(([id, name, pic]) => tile(`data-g="${id}"`, pic, name)).join('');
   e.querySelectorAll('canvas').forEach(c => PIC[c.dataset.pic](c.getContext('2d'))); $('jup').hidden = !g0;
-  $('jbest').textContent = group === 'fun' && save.far ? `Your best in the Endless room is ${save.far} feet.` : g0 ? `${g0[1]}: win a star!` : 'Pick a kind of job. Levels change these too.'; };
+  $('jbest').textContent = group === 'fun' && save.far ? `Endless room best: ${save.far} feet.` : g0 ? `${g0[1]}: win a star!` : 'Pick a kind of job. Levels change these too.'; };
 // back to the four groups. False when they're already showing
 const top = () => { if (!group) return false; group = null; menu(); return true; };
 $('jup').onclick = top;
