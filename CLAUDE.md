@@ -51,7 +51,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 
 ## What the game needs to keep
 - **Nobody can lose.** A wrong block only wiggles, a clock that runs out changes nothing but a bonus, and starting over always asks twice.
-- Everything a child needs works without reading: pictures, and a recorded voice. Captions show every spoken line. A new line needs a recording, its place in `VO7`, and its words in `captions.js`.
+- Everything a child needs works without reading: pictures, and a recorded voice. Captions show every spoken line. A new line needs a recording, its place in `VO8`, and its words in `captions.js`.
 - Nobody loses their place in a room, the whole house or the lawn.
 - Three levels, for about 3 to 5, 6 to 8, and 9 and up. Extra challenges are separate switches.
 - Dirt always shows: themes change walls and menus, never floors.
@@ -79,9 +79,9 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | --- | --- |
 | `index.html` | The screens and most of their looks |
 | `game.js` | Rooms, vacuuming, blocks to find, puzzles, the shop, voice, saving, backups, Help |
-| `chores.js` | The fifteen games under Chores. `test` at its end is only for the tests |
+| `chores.js` | The sixteen games under Chores. `test` at its end is only for the tests |
 | `captions.js` | The words of every recorded line |
-| `voice.mp3` to `voice7.mp3` | The recorded voices. `VO` to `VO7` in `game.js` say where each line is |
+| `voice.mp3` to `voice8.mp3` | The recorded voices. `VO` to `VO8` in `game.js` say where each line is |
 | `menus.css` | The colors of the menus, the start screen, Rooms and the cards |
 | `names.js` | The names from the shared kit that the game uses |
 | `kit.js`, `kit.css`, `working.js`, `working.css`, `saves.js`, `back.js`, `back.css`, `snapshot.js`, `vote.js`, `vote.css` | The shared kit, the same in every app. **Never edit it here** |
