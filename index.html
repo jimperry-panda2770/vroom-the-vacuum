@@ -22,7 +22,7 @@
 :root[data-look=fantastic]{--menu:#5a1670;--start:#4a0f5e}
 :root[data-look=fantastic] #intro::before,:root[data-look=fantastic] #house::before{content:"";position:fixed;inset:0 0 auto;height:12px;background:linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0)}
 :root[data-contrast=high]{--menu:#000;--start:#000}[data-contrast=high] header,[data-contrast=high] footer{background:#000}
-@media(max-height:780px){#big{width:150px!important;height:150px!important}#intro h2{font-size:38px!important}}
+@media(max-height:780px){#big{width:150px!important;height:150px!important}#intro #hello h2{font-size:38px}}
 html[data-text=large]{font-size:18.5px}html[data-text=xl]{font-size:21px}html[data-text=xxl]{font-size:24px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
@@ -131,7 +131,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #big{width:230px;height:230px;display:block;margin:0 auto 14px}
 #intro button{display:block;width:100%;margin-bottom:14px;min-height:58px;font-size:20px}
 #intro .go{background:var(--hot);color:#fff;min-height:70px;font-size:26px}
-#how h2{font-size:34px;margin-bottom:12px}
+#how h2{font-size:min(34px,9vw);line-height:38px;white-space:nowrap;margin-bottom:12px}
 #how ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;text-align:left}
 #how li{display:flex;align-items:center;gap:12px;background:#0003;border-radius:20px;padding:7px 14px 7px 7px;font-size:clamp(18px,1.125rem,25px);line-height:1.2;font-weight:600;transition:transform .2s}
 #how li.on{background:var(--sun);color:var(--ink);transform:scale(1.03)}
@@ -139,7 +139,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 #seek{cursor:pointer}#again{margin-top:18px}
 </style>
 <div id="intro" class="over" role="dialog" aria-modal="true" aria-label="Start"><div id="hello"><canvas id="big" width="460" height="460"></canvas><h2>Vroom the vacuum</h2><p style="margin:0 0 20px;font-size:19px">Let’s clean the house!</p><button id="p1" class="go">Play with sound</button><button id="p0">Play without sound</button><button id="ph">How to play</button><button data-do="level" class="lvnow">Level: Easy</button><div class="pair"><button data-do="help">Help</button><button data-do="feedback">Feedback</button><button data-do="themes">Themes</button></div></div>
-<div id="how" hidden><button data-do="feedback" class="fbk" aria-label="Feedback"></button><h2>How to play</h2><ol><li><canvas width="132" height="132"></canvas>Put the toys in the basket.</li><li><canvas width="132" height="132"></canvas>Drag your finger to vacuum up the dirt.</li><li><canvas width="132" height="132"></canvas>Pick up letters and numbers in order.</li><li><canvas width="132" height="132"></canvas>Rub the furniture to dust it.</li><li><canvas width="132" height="132"></canvas>Empty the vacuum in the trash can and win a prize!</li></ol><button id="hg" class="go">Let’s clean!</button></div></div>
+<div id="how" hidden><button id="ha" type="button" class="fbk" aria-label="Read this aloud"></button><button data-do="feedback" class="fbk" aria-label="Feedback"></button><h2>How to play</h2><ol><li><canvas width="132" height="132"></canvas>Put the toys in the basket.</li><li><canvas width="132" height="132"></canvas>Drag your finger to vacuum up the dirt.</li><li><canvas width="132" height="132"></canvas>Pick up letters and numbers in order.</li><li><canvas width="132" height="132"></canvas>Rub the furniture to dust it.</li><li><canvas width="132" height="132"></canvas>Empty the vacuum in the trash can and win a prize!</li></ol><button id="hg" class="go">Let’s clean!</button></div></div>
 <div id="house" class="over" role="dialog" aria-modal="true" aria-labelledby="ht" hidden><div class="in"><div class="top"><h2 id="ht">Pick a room</h2><span class="tb"><button data-do="feedback" class="fbk" aria-label="Feedback"></button><button data-do="help">Help</button><button id="back">Back</button></span></div><nav id="tabs"><button data-t="rooms">Rooms</button><button data-t="jobs">Chores</button><button data-t="puzz">Puzzles</button><button data-t="deco">Decorate</button><button data-t="vacs">Vacuums</button><button data-t="tres">Treasures</button><button data-t="grown">Grown-ups</button></nav>
 <section id="t-rooms"><button data-do="level" class="lvnow">Level: Easy</button><div id="list"></div><button id="again">How to play</button></section>
 <section id="t-jobs"><p id="jbest"></p><button type="button" id="jup" hidden>‹ All chores</button><div id="jl"></div></section>
@@ -147,7 +147,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 <section id="t-deco"><button data-do="themes" style="margin-bottom:14px">House theme</button><p id="purse"></p><h3>Cat hats</h3><div id="hats" class="shop"></div><h3 id="wallh">Wall colors</h3><div id="walls" class="shop"></div><h3 id="rugh">Rugs</h3><div id="rugs" class="shop"></div></section>
 <section id="t-vacs"><div id="skins"></div></section>
 <section id="t-tres"><div id="tre"></div></section>
-<section id="t-grown"><button data-do="feedback" style="margin-bottom:12px">Feedback</button><button data-do="grown" style="margin-bottom:18px">Voting, backup and more</button><h3>Blocks to find</h3><div id="modes"></div><h3>Helped for real</h3><p id="helped"></p><button id="chore">A chore got done today</button></section></div></div>
+<section id="t-grown"><button data-do="feedback" style="margin:0 8px 12px 0">Feedback</button><button data-do="grown" style="margin-bottom:18px">Voting, backup and more</button><h3>Blocks to find</h3><div id="modes"></div><h3>Helped for real</h3><p id="helped"></p><button id="chore">A chore got done today</button></section></div></div>
 <style>
 #plist canvas{aspect-ratio:5/6}#plist button:disabled{opacity:.55;cursor:default}#plist button:disabled canvas{filter:grayscale(1)}
 #plist button{align-self:start}#puz{background:var(--menu);padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;color:#fff}
@@ -183,7 +183,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 <div id="job" class="over" role="dialog" aria-modal="true" aria-labelledby="jt" hidden><div class="ph"><h2 id="jt"></h2><span id="jp"></span><button id="jx" class="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button></div><div class="track"><div id="jf"></div></div><div id="jw"><canvas id="jc" aria-label="Drag your finger to do the chore."></canvas><div id="jhint" hidden></div><div id="jb" hidden></div><div id="jend" hidden><div class="card"><h2 id="jm"></h2><p id="js"></p><div class="two"><button id="ja">Again</button><button id="jd">Done</button></div><button type="button" id="jh" hidden></button><button type="button" data-do="feedback" class="fbt">Feedback</button></div></div></div></div>
 <style>
 .fbk{width:52px;min-height:48px;height:48px;padding:0;display:grid;place-items:center;flex:none}.fbk svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#rest .fbk{position:absolute;right:16px;top:72px}#how{position:relative}#intro #how .fbk{position:absolute;right:0;top:-6px;width:52px;min-height:48px;margin:0;display:grid}
+#rest .fbk{position:absolute;right:16px;top:72px}#how{position:relative}#intro #how .fbk{position:absolute;right:0;top:-6px;width:52px;min-height:48px;margin:0;display:grid}#intro #how #ha{right:auto;left:0}
 .card .fbt{min-height:44px;margin-top:10px;font-size:18px;background:none;color:var(--cardink);box-shadow:inset 0 0 0 2.5px var(--cardink)}
 #intro .pair:has([data-do=feedback]){grid-template-columns:1fr 1.25fr 1fr;gap:8px}#intro .pair:has([data-do=feedback]) button{padding:0 4px;font-size:18px}
 #hold .low{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}#hold #hb .low button{min-height:46px;font-size:18px;padding:0 6px;background:none;color:var(--cardink);box-shadow:inset 0 0 0 2.5px var(--cardink)}

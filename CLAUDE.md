@@ -50,12 +50,14 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the game needs to keep
+`npm run check:standards` says which of our shared standards this game doesn't have yet. It only warns. The answers are in `scripts/standards-here.json`. **Only Jim decides that a standard isn't for this game.**
+
 - **Nobody can lose.** A wrong block only wiggles, a clock that runs out changes nothing but a bonus, and starting over always asks twice.
 - Everything a child needs works without reading: pictures, and a recorded voice. Captions show every spoken line. A new line needs a recording, its place in `VO8`, and its words in `captions.js`.
 - Nobody loses their place in a room, the whole house or the lawn.
 - Three levels, for about 3 to 5, 6 to 8, and 9 and up. Extra challenges are separate switches.
 - Dirt always shows: themes change walls and menus, never floors.
-- A walkthrough, also in Help. Help has the version at the top and a search box.
+- A walkthrough, also in Help. Its read aloud button plays the recorded voice. It stays the game's own, not `Kit.walk()`. Help has the version at the top and a search box.
 - **Feedback is open to everyone, on every screen.** During play it is on the pause screen. Sharing, voting, backups and links go behind the grown-ups question.
 - The phone's Back button pauses, closes what's open, asks before a started puzzle is lost, and needs a second press to leave from Pause or the start screen.
 - Menus and cards follow System, Light or Dark. The house keeps its theme.

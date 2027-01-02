@@ -3,6 +3,7 @@
    It can only see this page. Every word, photo, drawing and QR code is covered, except inside a part marked data-safe.
    Mark only what never changes from person to person, such as button names and headings the app wrote itself.
    Anything marked data-private is covered even inside a safe part, and boxes people type in are always drawn empty.
+   Checkboxes and round choices show, but whether they are ticked only shows inside a safe part.
    An app that shows nothing private can set APP.pictures = 'open', and then only data-private is covered.
    Snapshot.take(skip)  paints what's showing now, with any open pop-ups. skip: a selector for menus and messages to leave out
    Snapshot.data(max)   gives back the last picture as text no longer than max, or '' if there isn't one */
@@ -36,6 +37,31 @@ const Snapshot = (() => {
     place(m);
     if (!clear(s.fill)) { g.fillStyle = s.fill; g.fill(p, s.fillRule); } if (!clear(s.stroke)) { g.strokeStyle = s.stroke; g.lineWidth = num(s.strokeWidth); g.lineCap = s.strokeLinecap; g.lineJoin = s.strokeLinejoin; g.stroke(p); } g.restore();
   }
+  // "a, b(c, d)" becomes ["a", "b(c, d)"]
+  const parts = text => { const out = ['']; let deep = 0; for (const x of text) { if (x === '(') deep++; else if (x === ')') deep--; if (x === ',' && !deep) out.push(''); else out[out.length - 1] += x; } return out.map(p => p.trim()); };
+  // Paints a linear gradient, such as a theme's colors. Photos and other kinds are left out, and the plain color under them shows.
+  function blend(g, layer, r, box) {
+    const inside = /^linear-gradient\((.*)\)$/s.exec(layer)?.[1]; if (!inside) return; const list = parts(inside), SIDES = { top: 0, right: 90, bottom: 180, left: 270 }; let turn = 180;
+    if (/^(-?[\d.]+deg|to (top|right|bottom|left))$/.test(list[0])) { const first = list.shift(); turn = first.startsWith('to ') ? SIDES[first.slice(3)] : num(first); }
+    const a = turn * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), long = Math.abs(r.width * x) + Math.abs(r.height * y), cx = r.left + r.width / 2, cy = r.top + r.height / 2, stops = [];
+    for (const one of list) { // a color, then nowhere, one place, or a place to start and one to end
+      const m = /^(.*?)((?:\s+-?[\d.]+(?:px|%)){0,2})$/.exec(one); if (!m?.[1] || !self.CSS.supports('color', m[1])) return; // a kind this can't paint
+      const places = m[2].trim().split(/\s+/).filter(Boolean).map(p => (p.endsWith('%') ? num(p) / 100 : num(p) / long)); for (const p of places.length ? places : [null]) stops.push([m[1], p]);
+    }
+    if (stops.length < 2 || !long) return; stops[0][1] ??= 0; stops.at(-1)[1] ??= 1; let most = -Infinity; for (const s of stops) if (s[1] !== null) most = s[1] = Math.max(s[1], most);
+    for (let i = 1; i < stops.length; i++) if (stops[i][1] === null) { let to = i; while (stops[to][1] === null) to++; const from = stops[i - 1][1]; stops[i][1] = from + (stops[to][1] - from) / (to - i + 1); }
+    if (stops[0][1] < 0 || stops.at(-1)[1] > 1) return;
+    const fill = g.createLinearGradient(cx - x * long / 2, cy - y * long / 2, cx + x * long / 2, cy + y * long / 2); for (const [color, place] of stops) fill.addColorStop(place, color); g.fillStyle = fill; g.fill(box);
+  }
+  // The browser draws its own checkboxes and round choices, so they are drawn again here. A tick can be private, so it needs a safe part.
+  function tick(g, el, s, r, safe) {
+    const size = Math.min(r.width, r.height), x = r.left + (r.width - size) / 2, y = r.top + (r.height - size) / 2, on = safe && el.checked, p = new Path2D(), round = el.type === 'radio', edge = Math.max(1, size / 13);
+    if (round) p.arc(x + size / 2, y + size / 2, (size - edge) / 2, 0, 7); else p.roundRect(x + edge / 2, y + edge / 2, size - edge, size - edge, size / 6);
+    const accent = clear(s.accentColor) || s.accentColor === 'auto' ? 'rgb(0, 117, 255)' : s.accentColor, [red, green, blue] = (/^rgb/.test(accent) ? accent : '').match(/[\d.]+/g)?.map(Number) || [0, 0, 0], mark = red * .3 + green * .59 + blue * .11 > 140 ? '#000' : '#fff';
+    g.lineWidth = edge; g.setLineDash([]); g.strokeStyle = on ? accent : s.color; if (on && !round) { g.fillStyle = accent; g.fill(p); } g.stroke(p); if (!on) return;
+    if (round) { g.beginPath(); g.arc(x + size / 2, y + size / 2, size * .3, 0, 7); g.fillStyle = accent; g.fill(); return; }
+    g.beginPath(); g.moveTo(x + size * .24, y + size * .52); g.lineTo(x + size * .43, y + size * .7); g.lineTo(x + size * .77, y + size * .31); g.lineWidth = size * .13; g.strokeStyle = mark; g.stroke();
+  }
   function paint(g, el, skip, k, safe) {
     if (skip && el.matches(skip) || /^(SCRIPT|STYLE)$/.test(el.tagName) || el.checkVisibility?.() === false && getComputedStyle(el).display !== 'contents') return;
     safe ||= el.matches('[data-safe]');
@@ -43,9 +69,11 @@ const Snapshot = (() => {
     const r = el.getBoundingClientRect(), box = new Path2D(), b = num(s.borderTopWidth), round = Math.min(num(s.borderTopLeftRadius) * (/%$/.test(s.borderTopLeftRadius) ? r.width / 100 : 1), r.width / 2, r.height / 2);
     g.save(); g.globalAlpha *= num(s.opacity); if (s.filter && s.filter !== 'none') g.filter = s.filter; box.roundRect(r.left, r.top, r.width, r.height, round);
     if (!clear(s.backgroundColor)) { g.fillStyle = s.backgroundColor; g.fill(box); }
+    if (!clear(s.backgroundImage) && s.backgroundClip !== 'text' && /^(auto|100% 100%)(, (auto|100% 100%))*$/.test(s.backgroundSize)) for (const layer of parts(s.backgroundImage).reverse()) blend(g, layer, r, box);
     if (el.isContentEditable || el.matches('[data-private]') || !safe && /^(CANVAS|IMG|VIDEO|OBJECT|svg)$/.test(el.tagName)) { g.fillStyle = '#888'; g.fill(box); g.restore(); return; }
     if (s.overflow !== 'visible' || /^(CANVAS|IMG)$/.test(el.tagName)) g.clip(box);
     if (el.tagName === 'CANVAS' && el.width && el.height || el.tagName === 'IMG' && el.naturalWidth) g.drawImage(el, r.left, r.top, r.width, r.height);
+    if (el.matches('input:is([type=checkbox], [type=radio])') && s.appearance !== 'none') { tick(g, el, s, r, safe); g.restore(); return; }
     if (el.tagName === 'svg') el.querySelectorAll('*').forEach(x => shape(g, x, k));
     else if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) for (const n of [...el.childNodes].filter(n => n.nodeType !== 1 || !n.matches('dialog')).sort((a, c) => layer(a) - layer(c))) if (n.nodeType === 1) paint(g, n, skip, k, safe); else if (n.nodeType === 3 && n.data.trim()) words(g, n, s, safe);
     const side = n => num(s[`border${n}Width`]) && s[`border${n}Style`] !== 'none' && !clear(s[`border${n}Color`]) ? num(s[`border${n}Width`]) : 0, [t, e, d, f] = ['Top', 'Right', 'Bottom', 'Left'].map(side);
