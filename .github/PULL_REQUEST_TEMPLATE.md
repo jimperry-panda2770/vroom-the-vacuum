@@ -18,6 +18,9 @@
 
 **Not tested, and why:**
 
+## Standards
+<!-- From npm run check:standards: what this adds, and what is still missing. -->
+
 ## Saved information
 <!-- Does it change what is saved, or its shape? If so: how older games still open, and the test that opens information saved by the published version. -->
 

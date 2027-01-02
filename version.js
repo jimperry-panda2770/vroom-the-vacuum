@@ -3,7 +3,7 @@
 self.APP = {
   id: 'vroom-the-vacuum',
   name: 'Vroom the vacuum',
-  version: '1.17.0',
+  version: '1.18.0',
   url: 'https://jimperry-panda2770.github.io/vroom-the-vacuum/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -14,9 +14,14 @@ self.APP = {
   // The words beside the box for app details in Feedback.
   contextLabel: 'Include what I was playing',
   qr: 'qr.svg',
+  // In a room, short messages stay above these buttons. menus.css places them on the other screens.
+  above: 'footer',
   // These need the grown-ups question. Feedback doesn't, so children can use it too.
   grownUps: { actions: ['vote', 'share', 'sharelink', 'apps', 'install', 'grownset', 'bksave'], text: 'This part has voting, backups, sharing and links to our other apps.' },
   notes: [
+    { version: '1.18.0', date: 'January 1, 2027', main: 'Short messages no longer cover buttons, and How to play has a read aloud button.', items: [
+      'Messages such as Press back again to leave now stay clear of the buttons on the start screen, on Pause and in a room. Tap one to close it, or have it read aloud.',
+      'How to play has the letter A with sound waves. Tap it to hear the steps again, also with the sound off.'] },
     { version: '1.17.0', date: 'December 31, 2026', main: 'Company is coming! Six quick jobs on one checklist.', items: [
       'Chores, Adventures, Company!: toys, floor, bed, laundry, dishes and washing hands, then a party.',
       'On Medium and Hard, beat the doorbell for a bonus star. Nobody loses if it rings first.'] },

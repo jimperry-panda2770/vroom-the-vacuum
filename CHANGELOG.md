@@ -7,6 +7,23 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.10.1 were copied from `version.js` when this file was started.
 
+## [1.18.0] - 2027-01-01
+
+### Added
+- A read aloud button on How to play. It plays the recorded voice, also with the sound off, because someone asked for it.
+- `npm run check:standards`, with this game's answers in `scripts/standards-here.json`. It only warns. The workflow and skills use it.
+
+### Changed
+- Shared kit **2.3.1**, from 2.2.1. How to play stays the game's own: one screen of pictures that the recorded voice goes through.
+
+### Fixed
+- Short messages and "Press back again to leave" covered buttons on the start screen, on Pause and in a room.
+- The title of How to play stays on one line on the smallest phones.
+- Two buttons for grown-ups touched each other.
+
+### Saved data
+- No change.
+
 ## [1.17.0] - 2026-12-31
 
 ### Added
